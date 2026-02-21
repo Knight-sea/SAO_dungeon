@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔ Aincrad Chronicles</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <div class="logo">⚔ AINCRAD CHRONICLES</div>
+    <div class="floor-badge" id="floorBadge">FLOOR 1 / 100</div>
+    <div class="header-right">
+      <span>セーブ: <span class="save-count" id="saveCount">0</span></span>
+      <span class="mono" id="gameTime">00:00:00</span>
+      <span>コル: <span class="mono text-gold" id="colDisplay">1,200</span></span>
+      <button class="btn btn-sm btn-gold" onclick="saveGame()">SAVE</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+
+    <!-- ═══ LEFT SIDEBAR ═══ -->
+    <div class="sidebar">
+      <div class="nav-section">メイン</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard')">
+        <span class="nav-icon">🏠</span>ダッシュボード
+      </div>
+      <div class="nav-item" id="nav-battle" onclick="showPanel('battle')">
+        <span class="nav-icon">⚔</span>戦闘
+      </div>
+      <div class="nav-item" id="nav-map" onclick="showPanel('map')">
+        <span class="nav-icon">🗺</span>マップ
+      </div>
+
+      <div class="nav-section">育成</div>
+      <div class="nav-item" id="nav-oss" onclick="showPanel('oss')">
+        <span class="nav-icon">✨</span>OSS構築
+      </div>
+      <div class="nav-item" id="nav-skills" onclick="showPanel('skills')">
+        <span class="nav-icon">📊</span>熟練度
+      </div>
+
+      <div class="nav-section">経営</div>
+      <div class="nav-item" id="nav-idle" onclick="showPanel('idle')">
+        <span class="nav-icon">⏳</span>放置タスク
+      </div>
+      <div class="nav-item" id="nav-craft" onclick="showPanel('craft')">
+        <span class="nav-icon">🔨</span>クラフト
+      </div>
+      <div class="nav-item" id="nav-inn" onclick="showPanel('inn')">
+        <span class="nav-icon">🏨</span>宿屋・家
+      </div>
+
+      <div class="nav-section">所持品</div>
+      <div class="nav-item" id="nav-inventory" onclick="showPanel('inventory')">
+        <span class="nav-icon">🎒</span>インベントリ
+      </div>
+      <div class="nav-item" id="nav-equip" onclick="showPanel('equip')">
+        <span class="nav-icon">🛡</span>装備
+      </div>
+
+      <div class="sidebar-footer">
+        <div>踏破: <span class="text-cyan" id="progressDisplay">1F</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ CENTER PANELS ═══ -->
+    <div class="center-panels">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="panel-header">🏠 ダッシュボード</div>
+        <div class="panel-content">
+          <div class="card">
+            <div class="card-title">現在の状況</div>
+            <div class="flex-row" style="gap:24px;flex-wrap:wrap;">
+              <div>
+                <div class="text-dim">フロア</div>
+                <div style="font-family:'Cinzel',serif;font-size:26px;color:var(--accent-gold)" id="dashFloor">1F</div>
+              </div>
+              <div>
+                <div class="text-dim">エリア</div>
+                <div style="font-size:13px;color:var(--accent-cyan)" id="dashArea">始まりの街</div>
+              </div>
+              <div>
+                <div class="text-dim">座標</div>
+                <div class="mono" id="dashNode">-</div>
+              </div>
+              <div>
+                <div class="text-dim">状態</div>
+                <div id="dashStatus" class="text-gold">🏠 街</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">パーティ状況</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="partyOverview"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">タスク状況</div>
+            <div id="dashTasks" class="text-dim">全員待機中</div>
+          </div>
+          <div class="flex-row" style="gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="showPanel('battle');if(!G.battle.dungeon)enterDungeon()">⚔ ダンジョン探索</button>
+            <button class="btn" onclick="showPanel('idle')">⏳ 放置タスク</button>
+            <button class="btn btn-sm" onclick="showPanel('craft')">🔨 クラフト</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BATTLE -->
+      <div class="panel" id="panel-battle">
+        <div class="panel-header">
+          ⚔ 戦闘
+          <span id="battleFloorLabel" class="text-dim mono" style="font-size:10px;"></span>
+          <span style="margin-left:auto;display:flex;gap:6px;">
+            <button class="btn btn-sm btn-red" id="btnEscape" onclick="escapeDungeon()" style="display:none">脱出</button>
+          </span>
+        </div>
+        <div class="panel-content">
+
+          <!-- 未侵入 -->
+          <div id="battleNotStarted">
+            <div class="card" style="text-align:center;padding:30px;">
+              <div style="font-family:'Cinzel',serif;font-size:18px;color:var(--accent-gold);margin-bottom:10px;">ダンジョン未侵入</div>
+              <div class="text-dim" style="margin-bottom:18px;">探索を開始してください</div>
+              <button class="btn btn-gold" onclick="enterDungeon()">ダンジョン侵入</button>
+            </div>
+          </div>
+
+          <!-- 侵入後 -->
+          <div id="battleActive" style="display:none;">
+
+            <!-- ルート選択UI -->
+            <div id="battleRouteSelect">
+              <div class="battle-mini-map">
+                <div class="card-title">周辺マップ（視野半径4）</div>
+                <div class="mini-map-grid" id="battleMiniMap"></div>
+                <div style="font-size:9px;color:var(--text-dim);margin-top:4px;">@ = 現在地 · B = ボス · T = 宝箱 · ! = トラップ · ? = 隠しエリア</div>
+              </div>
+              <div class="route-select-area">
+                <div class="route-label">移動方向を選択:</div>
+                <div class="route-moves" id="routeMoves"></div>
+              </div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-sm btn-red" onclick="escapeDungeon()">脱出する</button>
+              </div>
+            </div>
+
+            <!-- 戦闘UI -->
+            <div id="battleFightUI" style="display:none;">
+              <!-- Enemy -->
+              <div class="enemy-display" id="enemyDisplayArea">
+                <div class="enemy-name" id="enemyName">敵</div>
+                <div class="enemy-phase" id="enemyPhase">PHASE 1</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-label"><span>HP</span><span id="enemyHPText">100/100</span></div>
+                  <div class="bar-track"><div class="bar-fill hp" id="enemyHPBar" style="width:100%"></div></div>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div class="card-title" style="margin-bottom:4px;">⏱ CTBタイムライン</div>
+              <div class="timeline-track" id="timelineTrack"></div>
+              <div class="turn-indicator" id="turnIndicator">プレイヤーのターン</div>
+
+              <!-- Log -->
+              <div class="card-title" style="margin-bottom:3px;">戦闘ログ</div>
+              <div class="combat-log" id="combatLog"></div>
+
+              <!-- Actions -->
+              <div class="card-title" style="margin-top:10px;margin-bottom:4px;" id="actionTitle">行動選択</div>
+              <div class="action-grid">
+                <button class="action-btn" onclick="playerAction('attack')"><span class="icon">⚔</span>通常攻撃</button>
+                <button class="action-btn" id="btnOSSToggle" onclick="toggleOSSList()"><span class="icon">✨</span>OSS発動</button>
+                <button class="action-btn" onclick="playerAction('switch')"><span class="icon">🔄</span>スイッチ</button>
+                <button class="action-btn danger" id="btnEscape2" onclick="escapeDungeon()"><span class="icon">🚪</span>脱出</button>
+              </div>
+              <!-- OSS quick list -->
+              <div id="ossQuickListWrap" style="display:none;margin-top:6px;">
+                <div class="oss-quick-list" id="ossQuickList"></div>
+                <button class="btn btn-sm mt8" onclick="toggleOSSList()">キャンセル</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="panel" id="panel-map">
+        <div class="panel-header">
+          🗺 マップ — <span id="mapFloorNum">1</span>層
+          <span class="text-dim mono" style="font-size:10px;margin-left:8px;">探索: <span id="mapVisited">0/0</span></span>
+        </div>
+        <div class="panel-content">
+          <div class="card">
+            <div class="card-title">ダンジョンマップ（15×15）</div>
+            <div class="map-grid-container">
+              <div id="mainMapGrid"></div>
+            </div>
+            <div style="display:flex;gap:12px;font-size:10px;color:var(--text-secondary);margin-top:6px;flex-wrap:wrap;">
+              <span>@ 現在地</span><span>S スタート</span><span>B ボス</span>
+              <span>T 宝箱</span><span>! トラップ</span><span>? 隠しエリア</span>
+              <span style="color:var(--text-dim)">灰色=霧(未踏)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OSS -->
+      <div class="panel" id="panel-oss">
+        <div class="panel-header">✨ OSS構築</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="ossCharSelect"></div>
+          <div class="text-dim" style="margin-bottom:10px;">
+            武器種: <span style="color:var(--accent-purple)" id="ossCharWeapon">─</span>
+          </div>
+          <div class="oss-layout">
+            <!-- Slot list -->
+            <div>
+              <div class="card-title" style="margin-bottom:6px;">OSSスロット (10)</div>
+              <div class="oss-slot-list" id="ossSlotList"></div>
+            </div>
+            <!-- Builder -->
+            <div id="ossBuilderSection" style="display:none;">
+              <div class="oss-builder-panel">
+                <div class="card-title flex-row justify-between" style="margin-bottom:8px;">
+                  <span>OSS編集</span>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn btn-sm" onclick="ossClear()">クリア</button>
+                    <button class="btn btn-sm btn-red" onclick="ossDelete()">削除</button>
+                    <button class="btn btn-sm btn-gold" onclick="ossSave()">保存</button>
+                  </div>
+                </div>
+                <input id="ossNameInput" type="text" placeholder="OSS名を入力..." style="width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--text-primary);padding:5px 9px;font-family:inherit;font-size:11px;margin-bottom:9px;">
+                <div class="card-title" style="margin-bottom:4px;">動作を選択</div>
+                <div class="moves-grid" id="ossMovesGrid"></div>
+                <div class="card-title" style="margin-bottom:4px;">構築中の連続技</div>
+                <div class="oss-build-current" id="ossBuildCurrent"><span class="text-dim">動作を追加</span></div>
+                <div style="display:flex;gap:12px;font-size:10px;color:var(--text-secondary);">
+                  <div>MP消費: <span class="text-cyan mono" id="ossPreviewMP">0</span></div>
+                  <div>硬直: <span class="text-gold mono" id="ossPreviewStun">0</span>T</div>
+                  <div>威力: <span class="text-red mono" id="ossPreviewPower">0</span>%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="panel" id="panel-skills">
+        <div class="panel-header">📊 熟練度</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="skillCharSelect"></div>
+          <div class="tab-bar">
+            <button class="tab-btn" id="skillCatWeapon" onclick="_skillCategory='weapon';_skillSubCat=null;renderSkillsPanel()">武器</button>
+            <button class="tab-btn" id="skillCatCraft"  onclick="_skillCategory='craft';_skillSubCat=null;renderSkillsPanel()">生産</button>
+            <button class="tab-btn" id="skillCatGather" onclick="_skillCategory='gather';_skillSubCat=null;renderSkillsPanel()">採取</button>
+          </div>
+          <div id="skillContent"></div>
+        </div>
+      </div>
+
+      <!-- IDLE TASKS -->
+      <div class="panel" id="panel-idle">
+        <div class="panel-header">⏳ 放置タスク</div>
+        <div class="panel-content">
+          <div class="floor-selector">
+            <label>採取フロア:</label>
+            <input type="number" id="idleFloorSelect" min="1" max="100" value="1" onchange="idleFloorChange(this.value)">
+            <span class="text-dim">層</span>
+          </div>
+          <div class="card">
+            <div class="card-title">このフロアで採取できるアイテム</div>
+            <div id="idleItemList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title flex-row justify-between">
+              <span>タスク割り当て</span>
+              <span class="text-dim">3秒ごとに素材+1〜3</span>
+            </div>
+            <div id="idleAssignments"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">実行中のタスク</div>
+            <div id="idleStatus" class="text-dim">全員待機中</div>
+          </div>
+          <div class="card" style="background:rgba(68,255,136,.03);border-color:rgba(68,255,136,.15);">
+            <div class="card-title text-green">放置ルール</div>
+            <div class="text-dim" style="line-height:1.7;font-size:11px;">
+              ・放置中は戦闘なし → 全滅リスクなし<br>
+              ・ダンジョン脱出後は自動HP/MP回復<br>
+              ・採取した素材はインベントリに蓄積
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRAFT -->
+      <div class="panel" id="panel-craft">
+        <div class="panel-header">🔨 クラフト</div>
+        <div class="panel-content">
+          <div class="tab-bar">
+            <button class="tab-btn" id="craftCat_weapon"     onclick="_craftCat='weapon';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">武器</button>
+            <button class="tab-btn" id="craftCat_armor"      onclick="_craftCat='armor';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">防具</button>
+            <button class="tab-btn" id="craftCat_consumable" onclick="_craftCat='consumable';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">消耗品</button>
+          </div>
+          <div id="craftContent"><div class="text-dim" style="padding:20px;text-align:center;">カテゴリを選択してください</div></div>
+        </div>
+      </div>
+
+      <!-- INN -->
+      <div class="panel" id="panel-inn">
+        <div class="panel-header">🏨 宿屋・家管理</div>
+        <div class="panel-content">
+          <div class="floor-selector">
+            <label>フロア:</label>
+            <input type="number" id="innFloorSelect" min="1" max="100" value="1" onchange="innFloorChange(this.value)">
+            <span class="text-dim">層</span>
+          </div>
+          <div id="innList"></div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="panel" id="panel-inventory">
+        <div class="panel-header">🎒 インベントリ <span class="text-dim mono" style="font-size:10px;margin-left:6px;">計 <span id="invCount">0</span>種</span></div>
+        <div class="panel-content">
+          <div class="inv-controls">
+            <input type="text" id="invSearch" placeholder="🔍 名前で検索..." oninput="renderInventory()">
+            <select id="invTypeFilter" onchange="renderInventory()">
+              <option value="all">全種類</option>
+              <option value="stack">素材・消耗品</option>
+              <option value="equip">装備品</option>
+            </select>
+            <select id="invSort" onchange="renderInventory()">
+              <option value="name">名前順</option>
+              <option value="qty">数量順</option>
+              <option value="tier">Tier順</option>
+            </select>
+          </div>
+          <div class="inv-section-title">素材・消耗品</div>
+          <div id="invStackList"></div>
+          <div class="inv-section-title" style="margin-top:10px;">装備品</div>
+          <div id="invEquipList"></div>
+        </div>
+      </div>
+
+      <!-- EQUIP -->
+      <div class="panel" id="panel-equip">
+        <div class="panel-header">🛡 装備</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="equipCharSelect"></div>
+          <div class="card">
+            <div class="card-title">装備スロット</div>
+            <div id="equipSlots"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">装備後ステータス</div>
+            <div id="equipStatPreview"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end center-panels -->
+
+    <!-- ═══ RIGHT PANEL ═══ -->
+    <div class="right-panel">
+      <div class="status-section">
+        <div class="section-label">パーティ</div>
+        <div id="partyCards"></div>
+      </div>
+      <div class="status-section">
+        <div class="section-label">選択キャラ</div>
+        <div id="selectedCharStats"></div>
+      </div>
+      <div class="status-section">
+        <div class="section-label">装備状況</div>
+        <div id="equipInfo"></div>
+      </div>
+    </div>
+
+  </div><!-- end main-layout -->
+</div><!-- end app -->
+
+<!-- ═══ DEATH OVERLAY ═══ -->
+<div class="death-overlay" id="deathOverlay">
+  <div class="death-title">GAME OVER</div>
+  <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--text-secondary);">パーティ全滅</div>
+  <div style="color:var(--text-dim);font-size:11px;margin-top:6px;">装備・所持品・コルを全て失った</div>
+  <div style="color:var(--accent-green);font-size:11px;margin-top:2px;">熟練度は保持される</div>
+  <button class="btn btn-red" style="margin-top:20px;" onclick="restartGame()">RESTART — Lv.1から</button>
+</div>
+
+<!-- ═══ EQUIP PICKER MODAL ═══ -->
+<div class="equip-picker-modal" id="equipPickerModal">
+  <div class="equip-picker-inner">
+    <div class="equip-picker-title" id="equipPickerTitle">装備を選択</div>
+    <div class="equip-picker-list" id="equipPickerList"></div>
+    <button class="btn btn-sm mt8" onclick="closeEquipPicker()">キャンセル</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script>
+// ── OSS quick toggle ──────────────────────────────────────────────────
+function toggleOSSList() {
+  const wrap = document.getElementById("ossQuickListWrap");
+  const cur  = getCurrentTurnUnit();
+  if(!cur || cur.type!=="player") return;
+  const isOpen = wrap.style.display !== "none";
+  wrap.style.display = isOpen ? "none" : "block";
+  if(!isOpen) renderOSSQuickList(cur.id);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  // 初期アイテムを少し追加（デモ用）
+  addStackItem("iron_ore",   "鉄鉱石",        24);
+  addStackItem("birch_wood", "白樺の木材",     18);
+  addStackItem("leather",    "革",             12);
+  addStackItem("herb_larcia","ラルシアの草",    8);
+  addStackItem("hp_potion_s","HPポーション(S)", 6);
+  addStackItem("mp_potion_s","MPポーション(S)", 4);
+  // 装備サンプル
+  addEquipment({ name:"始まりの剣 +2", type:"weapon", tier:1, weaponTypeId:"sword1h", armorCat:null, inscribed:false, stats:{atk:14} });
+  addEquipment({ name:"細身の剣 +1",   type:"weapon", tier:1, weaponTypeId:"rapier",  armorCat:null, inscribed:false, stats:{atk:12} });
+  addEquipment({ name:"革鎧 (銘入り)", type:"armor",  tier:1, weaponTypeId:null, armorCat:"body", inscribed:true,  stats:{vit:8}  });
+  addEquipment({ name:"革兜 +1",       type:"armor",  tier:1, weaponTypeId:null, armorCat:"head", inscribed:false, stats:{vit:4}  });
+
+  initGame();
+});
+</script>
+</body>
+</html>

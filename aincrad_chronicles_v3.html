@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔ Aincrad Chronicles</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   AINCRAD CHRONICLES — style.css
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Noto+Sans+JP:wght@300;400;500;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg-deep:    #02040a;
+  --bg-panel:   #070c13;
+  --bg-card:    #0b1219;
+  --bg-hover:   #101822;
+  --border:     #192638;
+  --border-b:   #243650;
+  --accent-blue:   #4a9eff;
+  --accent-cyan:   #00d4ff;
+  --accent-gold:   #f0c040;
+  --accent-red:    #ff4444;
+  --accent-green:  #44ff88;
+  --accent-purple: #a060ff;
+  --text-primary:  #d0e4f4;
+  --text-secondary:#6a8aa0;
+  --text-dim:      #334858;
+  --hp-color:  #ff4466;
+  --mp-color:  #4488ff;
+  --map-wall:  #0d1520;
+  --map-floor: #1a2840;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(74,158,255,.035) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 60% at 85% 80%, rgba(160,96,255,.025) 0%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(25,38,56,.12) 60px,rgba(25,38,56,.12) 61px),
+    repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(25,38,56,.07) 60px,rgba(25,38,56,.07) 61px);
+  pointer-events:none; z-index:0;
+}
+
+/* ── LAYOUT ─────────────────────────────────────────────────────────── */
+#app { position:relative; z-index:1; display:grid; grid-template-rows:auto 1fr; min-height:100vh; }
+
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 18px;
+  background:linear-gradient(180deg,rgba(7,12,19,.99) 0%,rgba(7,12,19,.94) 100%);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:100; backdrop-filter:blur(10px);
+  gap: 10px;
+}
+.logo {
+  font-family:'Cinzel',serif; font-size:16px; font-weight:900; letter-spacing:.12em;
+  background:linear-gradient(135deg,#4a9eff 0%,#00d4ff 45%,#f0c040 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  flex-shrink:0;
+}
+.floor-badge {
+  font-family:'Cinzel',serif; font-size:11px; color:var(--accent-gold);
+  background:rgba(240,192,64,.1); border:1px solid rgba(240,192,64,.3);
+  padding:3px 10px; letter-spacing:.12em; white-space:nowrap;
+}
+.header-right { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--text-secondary); flex-shrink:0; }
+.save-count { font-family:'Share Tech Mono',monospace; color:var(--accent-cyan); }
+
+.main-layout {
+  display:grid; grid-template-columns:200px 1fr 260px;
+  height:calc(100vh - 45px); overflow:hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────────── */
+.sidebar {
+  background:var(--bg-panel); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto; padding:10px 0;
+}
+.nav-section {
+  padding:6px 12px 2px; font-size:9px; letter-spacing:.15em;
+  color:var(--text-dim); text-transform:uppercase; font-family:'Cinzel',serif;
+}
+.nav-item {
+  display:flex; align-items:center; gap:9px; padding:7px 14px;
+  cursor:pointer; transition:all .15s; border-left:2px solid transparent;
+  color:var(--text-secondary); font-size:11px;
+}
+.nav-item:hover { background:var(--bg-hover); color:var(--text-primary); }
+.nav-item.active { background:rgba(74,158,255,.07); border-left-color:var(--accent-blue); color:var(--accent-blue); }
+.nav-icon { font-size:13px; width:16px; text-align:center; }
+.sidebar-footer { margin-top:auto; padding:10px 12px; }
+.sidebar-footer div { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--text-secondary); margin-bottom:3px; }
+
+/* ── CENTER PANEL ────────────────────────────────────────────────────── */
+.center-panels { overflow:hidden; display:flex; flex-direction:column; }
+.panel { display:none; flex-direction:column; overflow:hidden; height:100%; }
+.panel.active { display:flex; }
+.panel-header {
+  padding:14px 18px 10px; border-bottom:1px solid var(--border);
+  font-family:'Cinzel',serif; font-size:12px; font-weight:600; letter-spacing:.08em;
+  color:var(--accent-cyan); display:flex; align-items:center; gap:10px; flex-shrink:0;
+}
+.panel-content { flex:1; overflow-y:auto; padding:14px 18px; }
+
+/* ── RIGHT PANEL ─────────────────────────────────────────────────────── */
+.right-panel {
+  background:var(--bg-panel); border-left:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto;
+}
+.status-section { padding:10px 12px; border-bottom:1px solid var(--border); }
+.section-label {
+  font-size:9px; letter-spacing:.15em; text-transform:uppercase;
+  font-family:'Cinzel',serif; color:var(--text-dim); margin-bottom:7px;
+}
+
+/* ── CARDS ───────────────────────────────────────────────────────────── */
+.card { background:var(--bg-card); border:1px solid var(--border); padding:11px; margin-bottom:9px; }
+.card-title {
+  font-family:'Cinzel',serif; font-size:10px; letter-spacing:.12em;
+  color:var(--text-secondary); text-transform:uppercase; margin-bottom:9px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+/* ── CHAR CARDS ──────────────────────────────────────────────────────── */
+.char-card {
+  background:var(--bg-card); border:1px solid var(--border); padding:9px;
+  position:relative; transition:border-color .2s; cursor:pointer; margin-bottom:6px;
+}
+.char-card:hover { border-color:var(--border-b); }
+.char-card.selected { border-color:var(--accent-blue); }
+.char-card.dead { opacity:.35; }
+.char-card.front-row::after { content:'前衛'; position:absolute; top:5px; right:6px; font-size:8px; color:var(--accent-gold); font-family:'Share Tech Mono',monospace; }
+.char-card.back-row::after  { content:'後衛'; position:absolute; top:5px; right:6px; font-size:8px; color:var(--text-secondary); font-family:'Share Tech Mono',monospace; }
+.char-name  { font-family:'Cinzel',serif; font-size:11px; font-weight:600; margin-bottom:1px; }
+.char-title { font-size:9px; color:var(--accent-purple); margin-bottom:6px; letter-spacing:.05em; }
+.dead-label { color:var(--accent-red); font-size:9px; margin-top:3px; text-align:center; }
+.stun-label { color:var(--accent-gold); font-size:9px; margin-top:2px; }
+
+/* ── STAT BARS ───────────────────────────────────────────────────────── */
+.stat-bar { margin-bottom:4px; }
+.stat-bar-label { display:flex; justify-content:space-between; font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--text-secondary); margin-bottom:2px; }
+.bar-track { height:4px; background:rgba(255,255,255,.06); overflow:hidden; }
+.bar-fill { height:100%; transition:width .4s ease; }
+.bar-fill.hp { background:var(--hp-color); }
+.bar-fill.mp { background:var(--mp-color); }
+
+/* ── STATS GRID ──────────────────────────────────────────────────────── */
+.stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:6px; }
+.stat-box { background:rgba(0,0,0,.3); border:1px solid var(--border); padding:6px; text-align:center; }
+.stat-name { font-size:8px; color:var(--text-secondary); font-family:'Share Tech Mono',monospace; letter-spacing:.08em; margin-bottom:2px; }
+.stat-val  { font-size:16px; font-family:'Share Tech Mono',monospace; color:var(--accent-cyan); }
+
+/* ── BUTTONS ─────────────────────────────────────────────────────────── */
+.btn {
+  background:transparent; border:1px solid var(--accent-blue); color:var(--accent-blue);
+  padding:6px 12px; cursor:pointer; font-family:'Noto Sans JP',sans-serif;
+  font-size:11px; transition:all .15s; letter-spacing:.04em;
+}
+.btn:hover:not(:disabled) { background:rgba(74,158,255,.1); }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.btn-gold { border-color:var(--accent-gold); color:var(--accent-gold); }
+.btn-gold:hover:not(:disabled) { background:rgba(240,192,64,.1); }
+.btn-red  { border-color:var(--accent-red);  color:var(--accent-red);  }
+.btn-red:hover:not(:disabled)  { background:rgba(255,68,68,.1); }
+.btn-sm { padding:3px 9px; font-size:10px; }
+.btn-full { width:100%; text-align:center; display:block; }
+.mt8  { margin-top:8px !important; }
+.mb8  { margin-bottom:8px !important; }
+.flex-row { display:flex; gap:8px; align-items:center; }
+.justify-between { justify-content:space-between; }
+.text-dim  { color:var(--text-secondary); font-size:11px; }
+.text-gold { color:var(--accent-gold); }
+.text-cyan { color:var(--accent-cyan); }
+.text-red  { color:var(--accent-red);  }
+.text-green{ color:var(--accent-green);}
+.mono { font-family:'Share Tech Mono',monospace; }
+
+/* ── TAB BUTTONS ─────────────────────────────────────────────────────── */
+.tab-bar { display:flex; gap:4px; margin-bottom:12px; flex-wrap:wrap; }
+.tab-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary);
+  padding:5px 12px; cursor:pointer; font-size:11px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s;
+}
+.tab-btn:hover { border-color:var(--border-b); color:var(--text-primary); }
+.tab-btn.active { border-color:var(--accent-cyan); color:var(--accent-cyan); background:rgba(0,212,255,.07); }
+
+/* ── CHAR SELECTOR ───────────────────────────────────────────────────── */
+.char-sel-bar { display:flex; gap:4px; margin-bottom:12px; }
+.char-sel-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary);
+  padding:6px 12px; cursor:pointer; font-size:11px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s; text-align:center; line-height:1.4;
+}
+.char-sel-btn:hover { border-color:var(--border-b); color:var(--text-primary); }
+.char-sel-btn.active { border-color:var(--accent-purple); color:var(--accent-purple); background:rgba(160,96,255,.07); }
+
+/* ── SUB-CAT BAR ─────────────────────────────────────────────────────── */
+.sub-cat-bar { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px; }
+.sub-cat-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary);
+  padding:4px 10px; cursor:pointer; font-size:10px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s;
+}
+.sub-cat-btn:hover { color:var(--text-primary); }
+.sub-cat-btn.active { border-color:var(--accent-blue); color:var(--accent-blue); background:rgba(74,158,255,.07); }
+
+/* ── BATTLE ──────────────────────────────────────────────────────────── */
+.enemy-display {
+  background:rgba(255,68,68,.04); border:1px solid rgba(255,68,68,.2);
+  padding:11px; margin-bottom:11px; position:relative;
+}
+.enemy-name  { font-family:'Cinzel',serif; font-size:15px; font-weight:600; color:var(--accent-red); margin-bottom:3px; }
+.enemy-phase { font-size:10px; color:var(--accent-gold); font-family:'Share Tech Mono',monospace; margin-bottom:9px; }
+
+.timeline-track {
+  display:flex; gap:4px; align-items:flex-end; height:58px; padding:6px 8px;
+  background:rgba(0,0,0,.3); border:1px solid var(--border); overflow-x:auto; margin-bottom:10px;
+}
+.tl-unit { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:40px; }
+.tl-icon {
+  width:30px; height:30px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; font-size:12px; border:2px solid transparent; transition:all .2s;
+}
+.tl-icon.player { background:rgba(74,158,255,.2); border-color:rgba(74,158,255,.5); }
+.tl-icon.enemy  { background:rgba(255,68,68,.2);  border-color:rgba(255,68,68,.5);  }
+.tl-icon.current { border-color:var(--accent-cyan); box-shadow:0 0 10px rgba(0,212,255,.4); animation:pulse-glow 1.5s ease-in-out infinite; }
+@keyframes pulse-glow { 0%,100%{box-shadow:0 0 8px rgba(0,212,255,.4)} 50%{box-shadow:0 0 20px rgba(0,212,255,.8)} }
+.tl-name { font-size:7px; font-family:'Share Tech Mono',monospace; color:var(--text-secondary); text-align:center; }
+
+.turn-indicator {
+  background:rgba(0,212,255,.08); border:1px solid rgba(0,212,255,.25);
+  padding:7px 12px; margin-bottom:10px; font-family:'Cinzel',serif; font-size:11px;
+  text-align:center; color:var(--accent-cyan); letter-spacing:.1em;
+}
+.combat-log {
+  background:rgba(0,0,0,.4); border:1px solid var(--border);
+  height:130px; overflow-y:auto; padding:7px 9px;
+  font-family:'Share Tech Mono',monospace; font-size:10px;
+}
+.log-entry { padding:2px 0; border-bottom:1px solid rgba(255,255,255,.03); animation:fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateX(-4px)} to{opacity:1;transform:none} }
+.log-dmg   { color:var(--accent-red); }
+.log-skill { color:var(--accent-cyan); }
+.log-heal  { color:var(--accent-green); }
+.log-sys   { color:var(--text-secondary); }
+.log-warn  { color:var(--accent-gold); }
+
+.action-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:10px; }
+.action-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:7px 4px; cursor:pointer; font-family:'Noto Sans JP',sans-serif; font-size:10px;
+  transition:all .15s; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px;
+}
+.action-btn:hover:not(:disabled) { background:var(--bg-hover); border-color:var(--accent-blue); color:var(--accent-blue); }
+.action-btn:disabled { opacity:.35; cursor:not-allowed; }
+.action-btn.danger:hover:not(:disabled) { border-color:var(--accent-red); color:var(--accent-red); }
+.action-btn .icon { font-size:16px; }
+
+/* OSS quick select */
+.oss-quick-list { display:flex; flex-direction:column; gap:3px; margin-top:8px; }
+.oss-quick-btn {
+  background:rgba(160,96,255,.08); border:1px solid rgba(160,96,255,.25);
+  color:var(--text-primary); padding:5px 8px; cursor:pointer; font-size:10px;
+  font-family:'Noto Sans JP',sans-serif; transition:all .15s;
+  display:flex; gap:8px; align-items:center;
+}
+.oss-quick-btn:hover:not(:disabled) { background:rgba(160,96,255,.18); border-color:var(--accent-purple); }
+.oss-quick-btn:disabled { opacity:.35; }
+.oqb-name { flex:1; color:var(--accent-purple); font-family:'Cinzel',serif; }
+.oqb-mp   { color:var(--mp-color); font-family:'Share Tech Mono',monospace; }
+.oqb-pow  { color:var(--accent-red); font-family:'Share Tech Mono',monospace; }
+
+/* Route select */
+.route-select-area { margin-bottom:12px; }
+.route-label { font-family:'Cinzel',serif; font-size:11px; color:var(--text-secondary); margin-bottom:6px; }
+.route-moves { display:flex; flex-direction:column; gap:5px; }
+.route-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:8px 12px; cursor:pointer; font-size:11px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s; display:flex; align-items:center; gap:10px; text-align:left;
+}
+.route-btn:hover { background:var(--bg-hover); border-color:var(--border-b); }
+.route-btn.visited { border-color:rgba(74,158,255,.3); }
+.route-btn.route-boss { border-color:rgba(255,68,68,.4); background:rgba(255,68,68,.04); }
+.route-dir { font-family:'Cinzel',serif; font-size:13px; color:var(--accent-gold); width:22px; }
+.route-tile { flex:1; }
+.route-coords { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--text-dim); }
+
+/* Mini map in battle */
+.battle-mini-map { margin-bottom:10px; }
+.mini-map-grid { display:inline-flex; flex-direction:column; gap:1px; background:rgba(0,0,0,.4); padding:4px; border:1px solid var(--border); }
+.mini-cell { width:14px; height:14px; display:flex; align-items:center; justify-content:center; font-size:8px; font-family:'Share Tech Mono',monospace; }
+.mc-wall   { background:var(--map-wall); }
+.mc-player { background:rgba(0,212,255,.4); border:1px solid var(--accent-cyan); color:var(--accent-cyan); }
+.mc-visited{ background:rgba(74,158,255,.15); border:1px solid rgba(74,158,255,.2); color:var(--text-secondary); }
+.mc-fog    { background:rgba(255,255,255,.02); border:1px dashed rgba(255,255,255,.06); color:transparent; }
+
+/* ── MAP PANEL ───────────────────────────────────────────────────────── */
+.map-grid-container { overflow:auto; max-height:calc(100vh - 200px); }
+.map-row { display:flex; gap:1px; }
+.map-cell { width:18px; height:18px; display:flex; align-items:center; justify-content:center; font-size:9px; font-family:'Share Tech Mono',monospace; flex-shrink:0; }
+.mc-wall-main    { background:var(--map-wall); }
+.mc-player-main  { background:rgba(0,212,255,.5); border:1px solid var(--accent-cyan); color:var(--accent-cyan); }
+.mc-visited-main { background:rgba(74,158,255,.2); border:1px solid rgba(74,158,255,.25); color:var(--text-secondary); }
+.mc-fog-main     { background:rgba(255,255,255,.015); border:1px dashed rgba(255,255,255,.05); }
+
+/* ── OSS ─────────────────────────────────────────────────────────────── */
+.oss-layout { display:grid; grid-template-columns:220px 1fr; gap:12px; height:100%; }
+.oss-slot-list { display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+.oss-slot {
+  background:var(--bg-card); border:1px solid var(--border); padding:9px;
+  cursor:pointer; transition:border-color .15s;
+}
+.oss-slot:hover { border-color:var(--border-b); }
+.oss-slot.active { border-color:var(--accent-purple); background:rgba(160,96,255,.06); }
+.oss-slot.empty { border-style:dashed; opacity:.5; }
+.oss-name { font-family:'Cinzel',serif; font-size:11px; color:var(--accent-purple); margin-bottom:5px; }
+.oss-sequence { display:flex; flex-wrap:wrap; gap:2px; }
+.oss-step { background:rgba(160,96,255,.15); border:1px solid rgba(160,96,255,.3); padding:1px 6px; font-size:8px; font-family:'Share Tech Mono',monospace; color:var(--accent-purple); }
+.oss-stats { display:flex; gap:8px; margin-top:5px; font-family:'Share Tech Mono',monospace; font-size:9px; }
+.oss-stat-val { color:var(--accent-cyan); }
+
+.oss-builder-panel { background:rgba(0,0,0,.2); border:1px solid rgba(160,96,255,.2); padding:12px; }
+.moves-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:8px 0; }
+.move-btn {
+  background:rgba(160,96,255,.1); border:1px solid rgba(160,96,255,.25); color:var(--text-primary);
+  padding:6px 4px; cursor:pointer; font-size:9px; text-align:center;
+  font-family:'Noto Sans JP',sans-serif; transition:all .15s;
+}
+.move-btn:hover { background:rgba(160,96,255,.22); border-color:var(--accent-purple); }
+.oss-build-current {
+  min-height:34px; background:rgba(0,0,0,.3); border:1px solid var(--border);
+  padding:5px; display:flex; flex-wrap:wrap; gap:3px; align-items:center;
+  margin-bottom:7px; font-size:10px;
+}
+
+/* ── SKILLS ──────────────────────────────────────────────────────────── */
+.skill-layout { display:grid; grid-template-columns:160px 1fr; gap:12px; height:100%; }
+.skill-section { margin-bottom:6px; }
+.skill-group-title { font-family:'Cinzel',serif; font-size:9px; letter-spacing:.12em; color:var(--text-dim); text-transform:uppercase; padding:4px 0 2px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+.prof-item { display:flex; align-items:center; gap:7px; padding:3px 0; border-bottom:1px solid rgba(255,255,255,.03); }
+.prof-item.current .prof-name { color:var(--accent-cyan); }
+.prof-name { flex:1; font-size:10px; color:var(--text-secondary); }
+.prof-level { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--accent-cyan); width:26px; text-align:right; }
+.prof-bar-wrap { flex:2; }
+.prof-bar { height:3px; background:rgba(255,255,255,.06); }
+.prof-fill { height:100%; background:var(--accent-purple); }
+
+/* ── CRAFT ───────────────────────────────────────────────────────────── */
+.craft-type-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+.craft-type-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:10px 6px; cursor:pointer; text-align:center; transition:all .15s;
+}
+.craft-type-btn:hover { border-color:var(--border-b); background:var(--bg-hover); }
+.ct-icon { font-size:18px; margin-bottom:4px; }
+.ct-name { font-size:10px; }
+.craft-tier-row { display:flex; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap; }
+.tier-label { font-family:'Cinzel',serif; font-size:10px; color:var(--accent-gold); width:22px; flex-shrink:0; }
+.craft-item-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:4px 8px; cursor:pointer; font-size:10px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s; text-align:center; line-height:1.4;
+}
+.craft-item-btn:hover { border-color:var(--accent-blue); color:var(--accent-blue); }
+.craft-item-btn-wide { display:block; width:100%; margin-bottom:4px; padding:7px 10px; text-align:left; }
+.craft-section-title { font-family:'Cinzel',serif; font-size:12px; color:var(--accent-cyan); margin:10px 0 8px; }
+.craft-detail-card { background:var(--bg-card); border:1px solid var(--border); padding:14px; margin-top:8px; }
+.craft-detail-title { font-family:'Cinzel',serif; font-size:14px; color:var(--accent-gold); margin-bottom:10px; }
+.craft-detail-mats { margin-bottom:12px; }
+.mat-row { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,.04); font-size:11px; }
+.mat-name { color:var(--text-secondary); }
+.mat-qty  { font-family:'Share Tech Mono',monospace; }
+
+/* ── INN ─────────────────────────────────────────────────────────────── */
+.inn-card { background:var(--bg-card); border:1px solid var(--border); padding:11px; margin-bottom:7px; }
+.inn-card.inn-current { border-color:var(--accent-cyan); background:rgba(0,212,255,.04); }
+.inn-name { font-family:'Cinzel',serif; font-size:13px; color:var(--text-primary); margin-bottom:3px; }
+.inn-cost { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--accent-gold); margin-bottom:6px; }
+.inn-facilities { display:flex; flex-direction:column; gap:2px; font-size:10px; color:var(--text-secondary); }
+.badge-current { background:rgba(0,212,255,.15); border:1px solid rgba(0,212,255,.3); color:var(--accent-cyan); font-size:9px; padding:1px 6px; margin-left:6px; font-family:'Share Tech Mono',monospace; }
+
+/* ── INVENTORY ───────────────────────────────────────────────────────── */
+.inv-controls { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.inv-controls input, .inv-controls select {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:5px 8px; font-size:11px; font-family:'Noto Sans JP',sans-serif;
+}
+.inv-controls input { flex:1; min-width:120px; }
+.inv-row {
+  display:flex; align-items:center; gap:8px; padding:4px 6px;
+  border-bottom:1px solid rgba(255,255,255,.04); font-size:11px;
+}
+.inv-row:hover { background:rgba(255,255,255,.02); }
+.inv-name { flex:1; }
+.inv-qty  { font-family:'Share Tech Mono',monospace; color:var(--accent-cyan); min-width:50px; text-align:right; }
+.inv-tier { min-width:30px; text-align:right; font-family:'Share Tech Mono',monospace; font-size:10px; }
+.inv-equip-row { cursor:pointer; }
+.inscribed-badge { background:rgba(240,192,64,.15); border:1px solid rgba(240,192,64,.3); color:var(--accent-gold); font-size:8px; padding:0 4px; margin-left:4px; font-family:'Share Tech Mono',monospace; }
+.inv-section-title { font-family:'Cinzel',serif; font-size:10px; color:var(--text-secondary); letter-spacing:.1em; text-transform:uppercase; padding:6px 0 3px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+
+/* ── EQUIP ───────────────────────────────────────────────────────────── */
+.equip-slot-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.equip-slot-label { font-size:12px; min-width:60px; color:var(--text-secondary); }
+.equip-slot-current { flex:1; font-size:11px; }
+.equip-name { color:var(--text-primary); }
+.equip-slot-actions { display:flex; gap:4px; }
+
+/* Equip Picker Modal */
+.equip-picker-modal {
+  position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:300;
+  display:none; align-items:center; justify-content:center;
+}
+.equip-picker-inner {
+  background:var(--bg-panel); border:1px solid var(--border-b);
+  width:min(500px,90vw); max-height:70vh; display:flex; flex-direction:column;
+  padding:16px;
+}
+.equip-picker-title { font-family:'Cinzel',serif; font-size:14px; color:var(--accent-cyan); margin-bottom:12px; }
+.equip-picker-list { overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:4px; }
+.equip-picker-btn {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:8px 10px; cursor:pointer; font-size:11px; font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s; display:flex; align-items:center; gap:8px; text-align:left;
+}
+.equip-picker-btn:hover { border-color:var(--accent-blue); background:var(--bg-hover); }
+.ep-name { flex:1; }
+.ep-tier { min-width:30px; font-family:'Share Tech Mono',monospace; }
+.ep-stats{ min-width:80px; text-align:right; font-family:'Share Tech Mono',monospace; font-size:10px; }
+
+/* ── NOTIFICATIONS ───────────────────────────────────────────────────── */
+.notification {
+  position:fixed; top:54px; right:16px; background:var(--bg-panel);
+  border-left:3px solid var(--accent-cyan); padding:7px 12px; font-size:11px;
+  z-index:200; animation:slideIn .3s ease, fadeOut .4s ease 2.6s forwards;
+  max-width:260px; pointer-events:none;
+}
+.notification.warn   { border-left-color:var(--accent-gold); }
+.notification.danger { border-left-color:var(--accent-red);  }
+@keyframes slideIn { from{transform:translateX(110%);opacity:0} to{transform:none;opacity:1} }
+@keyframes fadeOut { from{opacity:1} to{opacity:0} }
+
+/* ── DAMAGE POPUP ────────────────────────────────────────────────────── */
+.damage-popup {
+  position:fixed; pointer-events:none;
+  font-family:'Cinzel',serif; font-weight:900; font-size:26px; z-index:1000;
+  animation:floatUp 1.2s ease forwards;
+}
+@keyframes floatUp { 0%{opacity:1;transform:translateY(0) scale(1)} 20%{transform:translateY(-10px) scale(1.2)} 100%{opacity:0;transform:translateY(-55px) scale(.8)} }
+
+/* ── DEATH SCREEN ────────────────────────────────────────────────────── */
+.death-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0); z-index:500;
+  display:none; align-items:center; justify-content:center;
+  flex-direction:column; gap:16px; transition:background 1.5s;
+}
+.death-overlay.active { display:flex; background:rgba(0,0,0,.88); }
+.death-title {
+  font-family:'Cinzel',serif; font-size:44px; font-weight:900; color:#ff2222;
+  animation:glitch .4s steps(2) infinite; opacity:0; transition:opacity .5s .4s;
+}
+.death-overlay.active .death-title { opacity:1; }
+@keyframes glitch { 0%{text-shadow:0 0 40px rgba(255,34,34,.4)} 50%{text-shadow:-2px 0 #0ff,2px 0 #f00} 100%{text-shadow:0 0 40px rgba(255,34,34,.4)} }
+
+/* ── SCROLLBAR ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:rgba(0,0,0,.2); }
+::-webkit-scrollbar-thumb { background:var(--border-b); }
+::-webkit-scrollbar-thumb:hover { background:var(--accent-blue); }
+
+/* ── FLOOR SELECTOR ──────────────────────────────────────────────────── */
+.floor-selector { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.floor-selector label { font-size:11px; color:var(--text-secondary); }
+.floor-selector input {
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary);
+  padding:4px 8px; width:70px; font-size:11px; font-family:'Share Tech Mono',monospace;
+}
+
+/* divider */
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); margin:10px 0; }
+
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <div class="logo">⚔ AINCRAD CHRONICLES</div>
+    <div class="floor-badge" id="floorBadge">FLOOR 1 / 100</div>
+    <div class="header-right">
+      <span>セーブ: <span class="save-count" id="saveCount">0</span></span>
+      <span class="mono" id="gameTime">00:00:00</span>
+      <span>コル: <span class="mono text-gold" id="colDisplay">1,200</span></span>
+      <button class="btn btn-sm btn-gold" onclick="saveGame()">SAVE</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+
+    <!-- ═══ LEFT SIDEBAR ═══ -->
+    <div class="sidebar">
+      <div class="nav-section">メイン</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard')">
+        <span class="nav-icon">🏠</span>ダッシュボード
+      </div>
+      <div class="nav-item" id="nav-battle" onclick="showPanel('battle')">
+        <span class="nav-icon">⚔</span>戦闘
+      </div>
+      <div class="nav-item" id="nav-map" onclick="showPanel('map')">
+        <span class="nav-icon">🗺</span>マップ
+      </div>
+
+      <div class="nav-section">育成</div>
+      <div class="nav-item" id="nav-oss" onclick="showPanel('oss')">
+        <span class="nav-icon">✨</span>OSS構築
+      </div>
+      <div class="nav-item" id="nav-skills" onclick="showPanel('skills')">
+        <span class="nav-icon">📊</span>熟練度
+      </div>
+
+      <div class="nav-section">経営</div>
+      <div class="nav-item" id="nav-idle" onclick="showPanel('idle')">
+        <span class="nav-icon">⏳</span>放置タスク
+      </div>
+      <div class="nav-item" id="nav-craft" onclick="showPanel('craft')">
+        <span class="nav-icon">🔨</span>クラフト
+      </div>
+      <div class="nav-item" id="nav-inn" onclick="showPanel('inn')">
+        <span class="nav-icon">🏨</span>宿屋・家
+      </div>
+
+      <div class="nav-section">所持品</div>
+      <div class="nav-item" id="nav-inventory" onclick="showPanel('inventory')">
+        <span class="nav-icon">🎒</span>インベントリ
+      </div>
+      <div class="nav-item" id="nav-equip" onclick="showPanel('equip')">
+        <span class="nav-icon">🛡</span>装備
+      </div>
+
+      <div class="sidebar-footer">
+        <div>踏破: <span class="text-cyan" id="progressDisplay">1F</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ CENTER PANELS ═══ -->
+    <div class="center-panels">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="panel-header">🏠 ダッシュボード</div>
+        <div class="panel-content">
+          <div class="card">
+            <div class="card-title">現在の状況</div>
+            <div class="flex-row" style="gap:24px;flex-wrap:wrap;">
+              <div>
+                <div class="text-dim">フロア</div>
+                <div style="font-family:'Cinzel',serif;font-size:26px;color:var(--accent-gold)" id="dashFloor">1F</div>
+              </div>
+              <div>
+                <div class="text-dim">エリア</div>
+                <div style="font-size:13px;color:var(--accent-cyan)" id="dashArea">始まりの街</div>
+              </div>
+              <div>
+                <div class="text-dim">座標</div>
+                <div class="mono" id="dashNode">-</div>
+              </div>
+              <div>
+                <div class="text-dim">状態</div>
+                <div id="dashStatus" class="text-gold">🏠 街</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">パーティ状況</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="partyOverview"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">タスク状況</div>
+            <div id="dashTasks" class="text-dim">全員待機中</div>
+          </div>
+          <div class="flex-row" style="gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="showPanel('battle');if(!G.battle.dungeon)enterDungeon()">⚔ ダンジョン探索</button>
+            <button class="btn" onclick="showPanel('idle')">⏳ 放置タスク</button>
+            <button class="btn btn-sm" onclick="showPanel('craft')">🔨 クラフト</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BATTLE -->
+      <div class="panel" id="panel-battle">
+        <div class="panel-header">
+          ⚔ 戦闘
+          <span id="battleFloorLabel" class="text-dim mono" style="font-size:10px;"></span>
+          <span style="margin-left:auto;display:flex;gap:6px;">
+            <button class="btn btn-sm btn-red" id="btnEscape" onclick="escapeDungeon()" style="display:none">脱出</button>
+          </span>
+        </div>
+        <div class="panel-content">
+
+          <!-- 未侵入 -->
+          <div id="battleNotStarted">
+            <div class="card" style="text-align:center;padding:30px;">
+              <div style="font-family:'Cinzel',serif;font-size:18px;color:var(--accent-gold);margin-bottom:10px;">ダンジョン未侵入</div>
+              <div class="text-dim" style="margin-bottom:18px;">探索を開始してください</div>
+              <button class="btn btn-gold" onclick="enterDungeon()">ダンジョン侵入</button>
+            </div>
+          </div>
+
+          <!-- 侵入後 -->
+          <div id="battleActive" style="display:none;">
+
+            <!-- ルート選択UI -->
+            <div id="battleRouteSelect">
+              <div class="battle-mini-map">
+                <div class="card-title">周辺マップ（視野半径4）</div>
+                <div class="mini-map-grid" id="battleMiniMap"></div>
+                <div style="font-size:9px;color:var(--text-dim);margin-top:4px;">@ = 現在地 · B = ボス · T = 宝箱 · ! = トラップ · ? = 隠しエリア</div>
+              </div>
+              <div class="route-select-area">
+                <div class="route-label">移動方向を選択:</div>
+                <div class="route-moves" id="routeMoves"></div>
+              </div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-sm btn-red" onclick="escapeDungeon()">脱出する</button>
+              </div>
+            </div>
+
+            <!-- 戦闘UI -->
+            <div id="battleFightUI" style="display:none;">
+              <!-- Enemy -->
+              <div class="enemy-display" id="enemyDisplayArea">
+                <div class="enemy-name" id="enemyName">敵</div>
+                <div class="enemy-phase" id="enemyPhase">PHASE 1</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-label"><span>HP</span><span id="enemyHPText">100/100</span></div>
+                  <div class="bar-track"><div class="bar-fill hp" id="enemyHPBar" style="width:100%"></div></div>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div class="card-title" style="margin-bottom:4px;">⏱ CTBタイムライン</div>
+              <div class="timeline-track" id="timelineTrack"></div>
+              <div class="turn-indicator" id="turnIndicator">プレイヤーのターン</div>
+
+              <!-- Log -->
+              <div class="card-title" style="margin-bottom:3px;">戦闘ログ</div>
+              <div class="combat-log" id="combatLog"></div>
+
+              <!-- Actions -->
+              <div class="card-title" style="margin-top:10px;margin-bottom:4px;" id="actionTitle">行動選択</div>
+              <div class="action-grid">
+                <button class="action-btn" onclick="playerAction('attack')"><span class="icon">⚔</span>通常攻撃</button>
+                <button class="action-btn" id="btnOSSToggle" onclick="toggleOSSList()"><span class="icon">✨</span>OSS発動</button>
+                <button class="action-btn" onclick="playerAction('switch')"><span class="icon">🔄</span>スイッチ</button>
+                <button class="action-btn danger" id="btnEscape2" onclick="escapeDungeon()"><span class="icon">🚪</span>脱出</button>
+              </div>
+              <!-- OSS quick list -->
+              <div id="ossQuickListWrap" style="display:none;margin-top:6px;">
+                <div class="oss-quick-list" id="ossQuickList"></div>
+                <button class="btn btn-sm mt8" onclick="toggleOSSList()">キャンセル</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="panel" id="panel-map">
+        <div class="panel-header">
+          🗺 マップ — <span id="mapFloorNum">1</span>層
+          <span class="text-dim mono" style="font-size:10px;margin-left:8px;">探索: <span id="mapVisited">0/0</span></span>
+        </div>
+        <div class="panel-content">
+          <div class="card">
+            <div class="card-title">ダンジョンマップ（15×15）</div>
+            <div class="map-grid-container">
+              <div id="mainMapGrid"></div>
+            </div>
+            <div style="display:flex;gap:12px;font-size:10px;color:var(--text-secondary);margin-top:6px;flex-wrap:wrap;">
+              <span>@ 現在地</span><span>S スタート</span><span>B ボス</span>
+              <span>T 宝箱</span><span>! トラップ</span><span>? 隠しエリア</span>
+              <span style="color:var(--text-dim)">灰色=霧(未踏)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OSS -->
+      <div class="panel" id="panel-oss">
+        <div class="panel-header">✨ OSS構築</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="ossCharSelect"></div>
+          <div class="text-dim" style="margin-bottom:10px;">
+            武器種: <span style="color:var(--accent-purple)" id="ossCharWeapon">─</span>
+          </div>
+          <div class="oss-layout">
+            <!-- Slot list -->
+            <div>
+              <div class="card-title" style="margin-bottom:6px;">OSSスロット (10)</div>
+              <div class="oss-slot-list" id="ossSlotList"></div>
+            </div>
+            <!-- Builder -->
+            <div id="ossBuilderSection" style="display:none;">
+              <div class="oss-builder-panel">
+                <div class="card-title flex-row justify-between" style="margin-bottom:8px;">
+                  <span>OSS編集</span>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn btn-sm" onclick="ossClear()">クリア</button>
+                    <button class="btn btn-sm btn-red" onclick="ossDelete()">削除</button>
+                    <button class="btn btn-sm btn-gold" onclick="ossSave()">保存</button>
+                  </div>
+                </div>
+                <input id="ossNameInput" type="text" placeholder="OSS名を入力..." style="width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--text-primary);padding:5px 9px;font-family:inherit;font-size:11px;margin-bottom:9px;">
+                <div class="card-title" style="margin-bottom:4px;">動作を選択</div>
+                <div class="moves-grid" id="ossMovesGrid"></div>
+                <div class="card-title" style="margin-bottom:4px;">構築中の連続技</div>
+                <div class="oss-build-current" id="ossBuildCurrent"><span class="text-dim">動作を追加</span></div>
+                <div style="display:flex;gap:12px;font-size:10px;color:var(--text-secondary);">
+                  <div>MP消費: <span class="text-cyan mono" id="ossPreviewMP">0</span></div>
+                  <div>硬直: <span class="text-gold mono" id="ossPreviewStun">0</span>T</div>
+                  <div>威力: <span class="text-red mono" id="ossPreviewPower">0</span>%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="panel" id="panel-skills">
+        <div class="panel-header">📊 熟練度</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="skillCharSelect"></div>
+          <div class="tab-bar">
+            <button class="tab-btn" id="skillCatWeapon" onclick="_skillCategory='weapon';_skillSubCat=null;renderSkillsPanel()">武器</button>
+            <button class="tab-btn" id="skillCatCraft"  onclick="_skillCategory='craft';_skillSubCat=null;renderSkillsPanel()">生産</button>
+            <button class="tab-btn" id="skillCatGather" onclick="_skillCategory='gather';_skillSubCat=null;renderSkillsPanel()">採取</button>
+          </div>
+          <div id="skillContent"></div>
+        </div>
+      </div>
+
+      <!-- IDLE TASKS -->
+      <div class="panel" id="panel-idle">
+        <div class="panel-header">⏳ 放置タスク</div>
+        <div class="panel-content">
+          <div class="floor-selector">
+            <label>採取フロア:</label>
+            <input type="number" id="idleFloorSelect" min="1" max="100" value="1" onchange="idleFloorChange(this.value)">
+            <span class="text-dim">層</span>
+          </div>
+          <div class="card">
+            <div class="card-title">このフロアで採取できるアイテム</div>
+            <div id="idleItemList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title flex-row justify-between">
+              <span>タスク割り当て</span>
+              <span class="text-dim">3秒ごとに素材+1〜3</span>
+            </div>
+            <div id="idleAssignments"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">実行中のタスク</div>
+            <div id="idleStatus" class="text-dim">全員待機中</div>
+          </div>
+          <div class="card" style="background:rgba(68,255,136,.03);border-color:rgba(68,255,136,.15);">
+            <div class="card-title text-green">放置ルール</div>
+            <div class="text-dim" style="line-height:1.7;font-size:11px;">
+              ・放置中は戦闘なし → 全滅リスクなし<br>
+              ・ダンジョン脱出後は自動HP/MP回復<br>
+              ・採取した素材はインベントリに蓄積
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRAFT -->
+      <div class="panel" id="panel-craft">
+        <div class="panel-header">🔨 クラフト</div>
+        <div class="panel-content">
+          <div class="tab-bar">
+            <button class="tab-btn" id="craftCat_weapon"     onclick="_craftCat='weapon';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">武器</button>
+            <button class="tab-btn" id="craftCat_armor"      onclick="_craftCat='armor';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">防具</button>
+            <button class="tab-btn" id="craftCat_consumable" onclick="_craftCat='consumable';_craftSub=null;_craftItem=null;_craftTier=null;renderCraft()">消耗品</button>
+          </div>
+          <div id="craftContent"><div class="text-dim" style="padding:20px;text-align:center;">カテゴリを選択してください</div></div>
+        </div>
+      </div>
+
+      <!-- INN -->
+      <div class="panel" id="panel-inn">
+        <div class="panel-header">🏨 宿屋・家管理</div>
+        <div class="panel-content">
+          <div class="floor-selector">
+            <label>フロア:</label>
+            <input type="number" id="innFloorSelect" min="1" max="100" value="1" onchange="innFloorChange(this.value)">
+            <span class="text-dim">層</span>
+          </div>
+          <div id="innList"></div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="panel" id="panel-inventory">
+        <div class="panel-header">🎒 インベントリ <span class="text-dim mono" style="font-size:10px;margin-left:6px;">計 <span id="invCount">0</span>種</span></div>
+        <div class="panel-content">
+          <div class="inv-controls">
+            <input type="text" id="invSearch" placeholder="🔍 名前で検索..." oninput="renderInventory()">
+            <select id="invTypeFilter" onchange="renderInventory()">
+              <option value="all">全種類</option>
+              <option value="stack">素材・消耗品</option>
+              <option value="equip">装備品</option>
+            </select>
+            <select id="invSort" onchange="renderInventory()">
+              <option value="name">名前順</option>
+              <option value="qty">数量順</option>
+              <option value="tier">Tier順</option>
+            </select>
+          </div>
+          <div class="inv-section-title">素材・消耗品</div>
+          <div id="invStackList"></div>
+          <div class="inv-section-title" style="margin-top:10px;">装備品</div>
+          <div id="invEquipList"></div>
+        </div>
+      </div>
+
+      <!-- EQUIP -->
+      <div class="panel" id="panel-equip">
+        <div class="panel-header">🛡 装備</div>
+        <div class="panel-content">
+          <div class="char-sel-bar" id="equipCharSelect"></div>
+          <div class="card">
+            <div class="card-title">装備スロット</div>
+            <div id="equipSlots"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">装備後ステータス</div>
+            <div id="equipStatPreview"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end center-panels -->
+
+    <!-- ═══ RIGHT PANEL ═══ -->
+    <div class="right-panel">
+      <div class="status-section">
+        <div class="section-label">パーティ</div>
+        <div id="partyCards"></div>
+      </div>
+      <div class="status-section">
+        <div class="section-label">選択キャラ</div>
+        <div id="selectedCharStats"></div>
+      </div>
+      <div class="status-section">
+        <div class="section-label">装備状況</div>
+        <div id="equipInfo"></div>
+      </div>
+    </div>
+
+  </div><!-- end main-layout -->
+</div><!-- end app -->
+
+<!-- ═══ DEATH OVERLAY ═══ -->
+<div class="death-overlay" id="deathOverlay">
+  <div class="death-title">GAME OVER</div>
+  <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--text-secondary);">パーティ全滅</div>
+  <div style="color:var(--text-dim);font-size:11px;margin-top:6px;">装備・所持品・コルを全て失った</div>
+  <div style="color:var(--accent-green);font-size:11px;margin-top:2px;">熟練度は保持される</div>
+  <button class="btn btn-red" style="margin-top:20px;" onclick="restartGame()">RESTART — Lv.1から</button>
+</div>
+
+<!-- ═══ EQUIP PICKER MODAL ═══ -->
+<div class="equip-picker-modal" id="equipPickerModal">
+  <div class="equip-picker-inner">
+    <div class="equip-picker-title" id="equipPickerTitle">装備を選択</div>
+    <div class="equip-picker-list" id="equipPickerList"></div>
+    <button class="btn btn-sm mt8" onclick="closeEquipPicker()">キャンセル</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// AINCRAD CHRONICLES — data.js
+// 静的マスターデータ（変更しても既存セーブが壊れないよう分離）
+// ═══════════════════════════════════════════════════════════════════════
+
+const GAME_VERSION = "0.3.0";
+
+// ── 武器種 20種 ────────────────────────────────────────────────────────
+const WEAPON_TYPES = [
+  { id:"sword1h",  name:"片手剣",   icon:"⚔",  category:"刃",   title:"剣士" },
+  { id:"sword2h",  name:"両手剣",   icon:"🗡",  category:"刃",   title:"大剣士" },
+  { id:"rapier",   name:"レイピア", icon:"🤺",  category:"刃",   title:"細剣使い" },
+  { id:"dagger",   name:"短剣",     icon:"🔪",  category:"刃",   title:"暗殺者" },
+  { id:"katana",   name:"片手曲刀", icon:"🌙",  category:"刃",   title:"侍" },
+  { id:"katana2h", name:"両手曲刀", icon:"⛩",  category:"刃",   title:"剣鬼" },
+  { id:"axe1h",    name:"片手斧",   icon:"🪓",  category:"重",   title:"斧使い" },
+  { id:"axe2h",    name:"両手斧",   icon:"🏔",  category:"重",   title:"大斧士" },
+  { id:"mace",     name:"メイス",   icon:"🔨",  category:"重",   title:"鈍器士" },
+  { id:"hammer",   name:"大槌",     icon:"⚒",  category:"重",   title:"鍛冶屋兼士" },
+  { id:"spear",    name:"槍",       icon:"🔱",  category:"穿",   title:"槍使い" },
+  { id:"halberd",  name:"薙刀",     icon:"🏮",  category:"穿",   title:"薙刀士" },
+  { id:"lance",    name:"ランス",   icon:"🎯",  category:"穿",   title:"騎兵" },
+  { id:"wand",     name:"杖",       icon:"🪄",  category:"術",   title:"術士" },
+  { id:"staff",    name:"魔法棒",   icon:"✨",  category:"術",   title:"魔術師" },
+  { id:"bow",      name:"弓",       icon:"🏹",  category:"遠",   title:"射手" },
+  { id:"crossbow", name:"クロスボウ",icon:"🎖", category:"遠",   title:"狙撃手" },
+  { id:"shield1h", name:"盾+片手",  icon:"🛡",  category:"防",   title:"盾士" },
+  { id:"knuckle",  name:"拳",       icon:"👊",  category:"体",   title:"格闘士" },
+  { id:"whip",     name:"鞭",       icon:"〰",  category:"特",   title:"鞭使い" },
+];
+
+// 武器種ごとの動作プリセット
+const WEAPON_MOVES = {
+  sword1h:  [
+    { id:"su_up",    name:"切り上げ",   icon:"↗", mp:2, power:90,  effect:"" },
+    { id:"su_horiz", name:"横薙ぎ",     icon:"→", mp:2, power:85,  effect:"" },
+    { id:"su_stab",  name:"突き",       icon:"⤴", mp:3, power:110, effect:"" },
+    { id:"su_down",  name:"縦斬り",     icon:"↓", mp:3, power:100, effect:"" },
+    { id:"su_step",  name:"踏み込み",   icon:"👣", mp:1, power:70,  effect:"" },
+    { id:"su_spin",  name:"回転斬り",   icon:"🔄", mp:4, power:130, effect:"全体攻撃" },
+    { id:"su_parry", name:"受け流し",   icon:"🛡", mp:2, power:0,   effect:"次攻撃回避率+50%" },
+    { id:"su_rush",  name:"突進",       icon:"💨", mp:3, power:120, effect:"先制" },
+  ],
+  rapier:   [
+    { id:"rp_thrust","name":"連突き",   icon:"▶▶", mp:2, power:80,  effect:"" },
+    { id:"rp_feint", name:"フェイント", icon:"🔀", mp:2, power:0,   effect:"次攻撃クリット+30%" },
+    { id:"rp_lunge", name:"ランジュ",   icon:"🎯", mp:4, power:160, effect:"部位狙い" },
+    { id:"rp_blade", name:"ブレード",   icon:"⚡", mp:3, power:110, effect:"" },
+    { id:"rp_spin",  name:"スピン",     icon:"🌀", mp:3, power:100, effect:"" },
+    { id:"rp_counter","name":"カウンター",icon:"↩",mp:3, power:140, effect:"反撃発動時のみ" },
+  ],
+  katana:   [
+    { id:"kt_iai",   name:"居合い",     icon:"⚡", mp:4, power:180, effect:"先制" },
+    { id:"kt_draw",  name:"抜刀",       icon:"🌙", mp:2, power:95,  effect:"" },
+    { id:"kt_slash", name:"流し斬り",   icon:"〰", mp:2, power:100, effect:"" },
+    { id:"kt_wind",  name:"風斬り",     icon:"💨", mp:3, power:115, effect:"" },
+    { id:"kt_void",  name:"無の構え",   icon:"⭕", mp:2, power:0,   effect:"次攻撃威力+50%" },
+    { id:"kt_flash", name:"閃光斬",     icon:"✨", mp:5, power:200, effect:"" },
+  ],
+  axe2h:    [
+    { id:"ax_chop",  name:"薙ぎ払い",   icon:"🪓", mp:3, power:140, effect:"" },
+    { id:"ax_smash", name:"叩き割り",   icon:"💥", mp:4, power:160, effect:"防御無視" },
+    { id:"ax_spin",  name:"旋転斬",     icon:"🔄", mp:4, power:150, effect:"全体攻撃" },
+    { id:"ax_leap",  name:"跳躍斬",     icon:"⬆", mp:5, power:200, effect:"スタン" },
+    { id:"ax_guard", name:"斧受け",     icon:"🛡", mp:2, power:0,   effect:"ダメージ軽減30%" },
+  ],
+  hammer:   [
+    { id:"hm_bash",  name:"強打",       icon:"⚒", mp:3, power:130, effect:"スタン30%" },
+    { id:"hm_crush", name:"粉砕",       icon:"💢", mp:4, power:160, effect:"防御ダウン" },
+    { id:"hm_quake", name:"地震打",     icon:"🌊", mp:5, power:120, effect:"全体攻撃" },
+    { id:"hm_forge", name:"鍛冶打ち",   icon:"🔥", mp:2, power:100, effect:"" },
+  ],
+  spear:    [
+    { id:"sp_thrust","name":"槍突き",   icon:"🔱", mp:2, power:110, effect:"" },
+    { id:"sp_range", name:"間合い刺し", icon:"↔", mp:3, power:120, effect:"遠距離" },
+    { id:"sp_sweep", name:"薙ぎ払い",   icon:"〰", mp:3, power:100, effect:"全体" },
+    { id:"sp_drive", name:"一閃突き",   icon:"⚡", mp:4, power:170, effect:"" },
+    { id:"sp_block", name:"槍防御",     icon:"🛡", mp:2, power:0,   effect:"ダメージ軽減" },
+    { id:"sp_leap",  name:"飛び込み槍", icon:"🚀", mp:4, power:150, effect:"先制" },
+  ],
+  bow:      [
+    { id:"bw_shot",  name:"矢射ち",     icon:"🏹", mp:1, power:80,  effect:"" },
+    { id:"bw_rapid", name:"速射",       icon:"🎯", mp:3, power:70,  effect:"2回攻撃" },
+    { id:"bw_aim",   name:"狙い撃ち",   icon:"👁", mp:3, power:160, effect:"部位狙い" },
+    { id:"bw_rain",  name:"矢雨",       icon:"🌧", mp:5, power:90,  effect:"全体攻撃" },
+    { id:"bw_power", name:"強弓",       icon:"💪", mp:4, power:200, effect:"" },
+  ],
+  knuckle:  [
+    { id:"kn_jab",   name:"ジャブ",     icon:"👊", mp:1, power:70,  effect:"" },
+    { id:"kn_hook",  name:"フック",     icon:"🥊", mp:2, power:95,  effect:"" },
+    { id:"kn_combo", name:"連撃",       icon:"💥", mp:3, power:80,  effect:"3回攻撃" },
+    { id:"kn_kick",  name:"蹴り",       icon:"🦵", mp:2, power:100, effect:"" },
+    { id:"kn_throw", name:"投げ",       icon:"🤸", mp:3, power:110, effect:"スタン" },
+    { id:"kn_surge", name:"気功打",     icon:"⚡", mp:5, power:220, effect:"" },
+  ],
+  wand:     [
+    { id:"wd_hit",   name:"魔法打撃",   icon:"🪄", mp:2, power:90,  effect:"" },
+    { id:"wd_wave",  name:"魔力波",     icon:"〰", mp:3, power:110, effect:"" },
+    { id:"wd_burst", name:"爆発",       icon:"💥", mp:5, power:180, effect:"全体攻撃" },
+    { id:"wd_buff",  name:"強化",       icon:"⬆", mp:3, power:0,   effect:"ATK+20%" },
+  ],
+  // デフォルト（上記以外の武器に適用）
+  _default: [
+    { id:"df_atk",  name:"攻撃",       icon:"⚔", mp:2, power:100, effect:"" },
+    { id:"df_heavy", name:"重撃",      icon:"💥", mp:4, power:150, effect:"" },
+    { id:"df_guard","name":"防御",     icon:"🛡", mp:2, power:0,   effect:"ダメージ軽減" },
+    { id:"df_jump", name:"跳躍攻撃",   icon:"⬆", mp:3, power:120, effect:"" },
+  ],
+};
+// 定義されていない武器種は_defaultを使う
+function getMovesForWeapon(weaponTypeId) {
+  return WEAPON_MOVES[weaponTypeId] || WEAPON_MOVES._default;
+}
+
+// ── 武器派生ツリー（各武器種Tier1〜10 + 派生）─────────────────────────
+function generateWeaponTree(weaponTypeId) {
+  const wt = WEAPON_TYPES.find(w=>w.id===weaponTypeId);
+  if(!wt) return [];
+  const tiers = [];
+  for(let t=1; t<=10; t++) {
+    const base = { id:`${weaponTypeId}_t${t}`, name:`T${t} ${wt.name}`, tier:t, type:weaponTypeId, branch:"標準", atk: 8 + t*4 };
+    const branches = [base];
+    if(t >= 3) branches.push({ id:`${weaponTypeId}_t${t}_a`, name:`T${t} ${wt.name}【速】`, tier:t, type:weaponTypeId, branch:"速攻型", atk: 7+t*4, agi:t });
+    if(t >= 5) branches.push({ id:`${weaponTypeId}_t${t}_b`, name:`T${t} ${wt.name}【重】`, tier:t, type:weaponTypeId, branch:"重撃型", atk:10+t*4, str:t });
+    if(t >= 7) branches.push({ id:`${weaponTypeId}_t${t}_c`, name:`T${t} ${wt.name}【銘】`, tier:t, type:weaponTypeId, branch:"銘入専用", atk:11+t*4, special:"銘入り時のみ強化可能", inscribed:true });
+    tiers.push({ tier:t, weapons: branches });
+  }
+  return tiers;
+}
+
+// ── 防具種 ──────────────────────────────────────────────────────────────
+const ARMOR_CATEGORIES = [
+  { id:"head",  name:"頭部", icon:"⛑" },
+  { id:"body",  name:"胴体", icon:"🦺" },
+  { id:"legs",  name:"脚部", icon:"🦾" },
+  { id:"acc",   name:"装飾", icon:"💍" },
+];
+const ARMOR_TYPES = {
+  head:  [
+    { id:"leather_helm", name:"革兜",     baseVit:3 },
+    { id:"iron_helm",    name:"鉄兜",     baseVit:6 },
+    { id:"knight_helm",  name:"騎士兜",   baseVit:10 },
+    { id:"magic_crown",  name:"魔法冠",   baseVit:4, mp:10 },
+    { id:"light_cap",    name:"軽装帽",   baseVit:2, agi:3 },
+  ],
+  body:  [
+    { id:"leather_armor","name":"革鎧",   baseVit:5 },
+    { id:"chain_mail",   name:"鎖帷子",   baseVit:8 },
+    { id:"iron_armor",   name:"鉄鎧",     baseVit:12 },
+    { id:"knight_armor", name:"騎士鎧",   baseVit:18 },
+    { id:"battle_robe",  name:"戦闘ローブ",baseVit:6, mp:15 },
+  ],
+  legs:  [
+    { id:"leather_legs", name:"革脚当て", baseVit:3 },
+    { id:"iron_legs",    name:"鉄脚当て", baseVit:6 },
+    { id:"swift_boots",  name:"疾風の靴", baseVit:2, agi:5 },
+    { id:"heavy_boots",  name:"重戦靴",   baseVit:8, str:3 },
+    { id:"magic_sandal", name:"魔法の草鞋",baseVit:2, mp:8 },
+  ],
+  acc:   [
+    { id:"iron_ring",    name:"鉄の指輪", baseVit:1, atk:2 },
+    { id:"speed_amulet", name:"速度の首飾り",baseVit:0, agi:4 },
+    { id:"power_bangle", name:"力の腕輪", baseVit:0, str:5 },
+    { id:"magic_orb",    name:"魔力の珠", baseVit:0, mp:20 },
+    { id:"guard_charm",  name:"守護の護符",baseVit:4 },
+  ],
+};
+
+// ── 消耗品 ──────────────────────────────────────────────────────────────
+const CONSUMABLE_CATEGORIES = [
+  { id:"potion",  name:"ポーション", icon:"🧪" },
+  { id:"food",    name:"料理",       icon:"🍖" },
+  { id:"buff",    name:"強化アイテム",icon:"⬆" },
+  { id:"special", name:"特殊アイテム",icon:"💎" },
+];
+const CONSUMABLE_TYPES = {
+  potion: [
+    { id:"hp_potion_s",  name:"HPポーション(S)",  effect:"HP+50",    mats:[{name:"ラルシアの草", qty:2}] },
+    { id:"hp_potion_m",  name:"HPポーション(M)",  effect:"HP+120",   mats:[{name:"ラルシアの草", qty:5},{name:"清水", qty:1}] },
+    { id:"hp_potion_l",  name:"HPポーション(L)",  effect:"HP+250",   mats:[{name:"ラルシアの草",qty:10},{name:"精製水",qty:2}] },
+    { id:"mp_potion_s",  name:"MPポーション(S)",  effect:"MP+30",    mats:[{name:"マナの露草", qty:2}] },
+    { id:"mp_potion_m",  name:"MPポーション(M)",  effect:"MP+80",    mats:[{name:"マナの露草", qty:5},{name:"清水",qty:1}] },
+    { id:"antidote",     name:"解毒薬",            effect:"毒解除",   mats:[{name:"解毒草",qty:3}] },
+    { id:"elixir",       name:"エリクサー",        effect:"HP/MP全回復",mats:[{name:"ラルシアの草",qty:15},{name:"マナの露草",qty:15},{name:"竜の涙",qty:1}] },
+  ],
+  food: [
+    { id:"grilled_meat", name:"焼き肉",     effect:"HP+30, STR+1(3ターン)", mats:[{name:"生肉",qty:2}] },
+    { id:"fish_stew",    name:"魚のシチュー",effect:"HP+50, VIT+2(5ターン)", mats:[{name:"川魚",qty:2},{name:"塩",qty:1}] },
+    { id:"mushroom_soup",name:"キノコスープ",effect:"MP+40, INT+1(3ターン)", mats:[{name:"輝くキノコ",qty:3}] },
+    { id:"roast_boar",   name:"猪の丸焼き",  effect:"HP+80, ATK+3(5ターン)", mats:[{name:"猪肉",qty:4},{name:"香草",qty:2}] },
+    { id:"crystal_bread",name:"水晶パン",    effect:"HP/MP+40",              mats:[{name:"水晶麦",qty:3},{name:"清水",qty:1}] },
+  ],
+  buff: [
+    { id:"speed_oil",    name:"速度の油",   effect:"AGI+3(5ターン)",   mats:[{name:"素早い虫の羽",qty:5}] },
+    { id:"power_stone",  name:"力の石",     effect:"STR+5(3ターン)",   mats:[{name:"赤い鉱石",qty:3}] },
+    { id:"iron_skin",    name:"鉄皮の薬",   effect:"VIT+5(5ターン)",   mats:[{name:"鉄鱗",qty:4}] },
+    { id:"critical_gem", name:"急所の宝石", effect:"クリット率+20%(3ターン)",mats:[{name:"鋭角水晶",qty:2}] },
+  ],
+  special: [
+    { id:"escape_crystal","name":"脱出の水晶",effect:"任意のタイミングで脱出(1F-74Fのみ)",mats:[{name:"透明な欠片",qty:5}] },
+    { id:"scout_crystal", name:"索敵の水晶", effect:"マップ3マス先を可視化",             mats:[{name:"透明な欠片",qty:3}] },
+    { id:"repair_kit",    name:"修理キット", effect:"装備耐久度+30",                     mats:[{name:"T1鉄鉱石",qty:3}] },
+  ],
+};
+
+// ── 採取アイテムマスター（フロア帯別）──────────────────────────────────
+const GATHER_ITEMS_BY_FLOOR_BAND = {
+  "1-10": [
+    { id:"iron_ore",      name:"鉄鉱石",       tier:1, type:"ore",  icon:"⛏" },
+    { id:"copper_ore",    name:"銅鉱石",        tier:1, type:"ore",  icon:"⛏" },
+    { id:"birch_wood",    name:"白樺の木材",    tier:1, type:"wood", icon:"🌲" },
+    { id:"pine_wood",     name:"松の木材",      tier:1, type:"wood", icon:"🌲" },
+    { id:"leather",       name:"革",            tier:1, type:"mat",  icon:"🐄" },
+    { id:"herb_larcia",   name:"ラルシアの草",  tier:1, type:"herb", icon:"🌿" },
+    { id:"herb_mana",     name:"マナの露草",    tier:1, type:"herb", icon:"🌿" },
+    { id:"clear_water",   name:"清水",          tier:1, type:"misc", icon:"💧" },
+    { id:"small_bone",    name:"小さな骨",      tier:1, type:"mat",  icon:"🦴" },
+    { id:"wolf_fang",     name:"狼の牙",        tier:1, type:"mat",  icon:"🐺" },
+    { id:"spider_silk",   name:"蜘蛛の糸",      tier:1, type:"mat",  icon:"🕷" },
+    { id:"slime_gel",     name:"スライムゲル",  tier:1, type:"mat",  icon:"🫧" },
+    { id:"wild_mushroom", name:"野生のキノコ",  tier:1, type:"herb", icon:"🍄" },
+    { id:"stone_pebble",  name:"砂利石",        tier:1, type:"misc", icon:"🪨" },
+    { id:"bronze_scrap",  name:"青銅の欠片",    tier:1, type:"ore",  icon:"✨" },
+    { id:"raw_meat",      name:"生肉",          tier:1, type:"food", icon:"🍖" },
+    { id:"river_fish",    name:"川魚",          tier:1, type:"food", icon:"🐟" },
+    { id:"fresh_salt",    name:"塩",            tier:1, type:"misc", icon:"🧂" },
+    { id:"fairy_dust",    name:"妖精の粉",      tier:1, type:"rare", icon:"💫" },
+    { id:"clear_shard",   name:"透明な欠片",    tier:1, type:"rare", icon:"💎" },
+    { id:"fire_seed",     name:"火種の石",      tier:1, type:"misc", icon:"🔥" },
+    { id:"cold_spring",   name:"冷泉",          tier:1, type:"misc", icon:"🌊" },
+    { id:"vine_fiber",    name:"蔓の繊維",      tier:1, type:"mat",  icon:"🌱" },
+    { id:"shadow_herb",   name:"影草",          tier:1, type:"herb", icon:"🖤" },
+    { id:"beast_claw",    name:"獣の爪",        tier:1, type:"mat",  icon:"🐾" },
+    { id:"mud_crystal",   name:"泥水晶",        tier:1, type:"ore",  icon:"🔶" },
+    { id:"pine_resin",    name:"松脂",          tier:1, type:"misc", icon:"🟡" },
+    { id:"toad_skin",     name:"ヒキガエルの皮",tier:1, type:"mat",  icon:"🐸" },
+    { id:"red_ore",       name:"赤い鉱石",      tier:1, type:"ore",  icon:"🔴" },
+    { id:"swift_wing",    name:"素早い虫の羽",  tier:1, type:"mat",  icon:"🦋" },
+  ],
+  "11-25": [
+    { id:"iron_ore_2",    name:"精鉄鉱石",      tier:2, type:"ore",  icon:"⛏" },
+    { id:"mithril_shard", name:"ミスリル欠片",  tier:2, type:"ore",  icon:"💜" },
+    { id:"oak_wood",      name:"樫の木材",      tier:2, type:"wood", icon:"🌳" },
+    { id:"iron_scale",    name:"鉄鱗",          tier:2, type:"mat",  icon:"🐉" },
+    { id:"sharp_crystal", name:"鋭角水晶",      tier:2, type:"ore",  icon:"💎" },
+    { id:"boar_meat",     name:"猪肉",          tier:2, type:"food", icon:"🥩" },
+    { id:"golden_herb",   name:"黄金草",        tier:2, type:"herb", icon:"🌿" },
+    { id:"pure_water",    name:"精製水",        tier:2, type:"misc", icon:"💧" },
+    { id:"magic_ore",     name:"魔力鉱石",      tier:2, type:"ore",  icon:"⚡" },
+    { id:"crystal_wheat", name:"水晶麦",        tier:2, type:"food", icon:"🌾" },
+    { id:"wyvern_scale",  name:"ワイバーン鱗",  tier:2, type:"mat",  icon:"🦎" },
+    { id:"dragon_tear",   name:"竜の涙",        tier:2, type:"rare", icon:"💧" },
+    { id:"antidote_herb", name:"解毒草",        tier:2, type:"herb", icon:"🌿" },
+    { id:"glowing_mush",  name:"輝くキノコ",    tier:2, type:"herb", icon:"🍄" },
+    { id:"iron_bark",     name:"鉄樹皮",        tier:2, type:"wood", icon:"🌲" },
+    { id:"spice_stone",   name:"香草",          tier:2, type:"misc", icon:"🌶" },
+    { id:"silver_fish",   name:"銀魚",          tier:2, type:"food", icon:"🐠" },
+    { id:"frost_crystal", name:"氷晶",          tier:2, type:"ore",  icon:"❄" },
+    { id:"storm_feather", name:"嵐羽根",        tier:2, type:"mat",  icon:"🌪" },
+    { id:"ancient_bark",  name:"古代樹の皮",    tier:2, type:"wood", icon:"🌳" },
+    { id:"spirit_stone",  name:"精霊石",        tier:2, type:"rare", icon:"🔮" },
+    { id:"prism_shard",   name:"プリズム欠片",  tier:2, type:"rare", icon:"🌈" },
+    { id:"dark_iron",     name:"黒鉄鉱石",      tier:2, type:"ore",  icon:"⬛" },
+    { id:"titan_hide",    name:"タイタンの皮",  tier:2, type:"mat",  icon:"🦏" },
+    { id:"ether_mist",    name:"エーテルの霧",  tier:2, type:"misc", icon:"🌫" },
+    { id:"rune_stone",    name:"ルーン石",      tier:2, type:"rare", icon:"🔣" },
+    { id:"sea_salt",      name:"海塩",          tier:2, type:"misc", icon:"🧂" },
+    { id:"thunder_ore",   name:"雷鉱石",        tier:2, type:"ore",  icon:"⚡" },
+    { id:"chaos_fragment",name:"混沌の欠片",    tier:2, type:"rare", icon:"🌀" },
+    { id:"crystal_dew",   name:"水晶の露",      tier:2, type:"misc", icon:"✨" },
+  ],
+};
+// フロアからアイテムリストを取得
+function getGatherItemsByFloor(floor) {
+  if(floor <= 10) return GATHER_ITEMS_BY_FLOOR_BAND["1-10"];
+  if(floor <= 25) return GATHER_ITEMS_BY_FLOOR_BAND["11-25"];
+  // 高層は上位帯を返す（将来拡張）
+  return GATHER_ITEMS_BY_FLOOR_BAND["11-25"];
+}
+
+// ── 採取タスク種別 ──────────────────────────────────────────────────────
+const GATHER_TASK_TYPES = [
+  { id:"hunt",    name:"狩り",      icon:"⚔",  desc:"モンスター素材を集める" },
+  { id:"mining",  name:"採掘",      icon:"⛏",  desc:"鉱石・石材を採掘する" },
+  { id:"logging", name:"伐採",      icon:"🪓",  desc:"木材・樹皮を集める" },
+  { id:"herb",    name:"採草",      icon:"🌿",  desc:"薬草・香草を採取する" },
+  { id:"fishing", name:"釣り",      icon:"🎣",  desc:"魚・水系素材を集める" },
+  { id:"scavenge",name:"探索採取",  icon:"🔍",  desc:"各種雑多な素材を拾う" },
+];
+
+// ── クラフト材料生成（Tier×武器種から計算）─────────────────────────────
+function getCraftMaterials(category, typeId, tier) {
+  const baseOre = tier <= 3 ? "鉄鉱石" : tier <= 6 ? "精鉄鉱石" : "黒鉄鉱石";
+  const baseWood = tier <= 3 ? "白樺の木材" : tier <= 6 ? "樫の木材" : "古代樹の皮";
+  const baseMat  = tier <= 3 ? "革" : tier <= 6 ? "鉄鱗" : "タイタンの皮";
+  const qty = tier * 3;
+  if(category === "weapon") {
+    return [
+      { name:`T${tier} ${baseOre}`, qty: qty },
+      { name:`T${tier} ${baseWood}`, qty: Math.ceil(qty/2) },
+      { name:`コル`, qty: tier * 100 },
+    ];
+  }
+  if(category === "armor") {
+    return [
+      { name:`T${tier} ${baseMat}`, qty: qty },
+      { name:`T${tier} ${baseOre}`, qty: Math.ceil(qty/3) },
+      { name:`コル`, qty: tier * 80 },
+    ];
+  }
+  return [{ name:`T${tier} ラルシアの草`, qty: tier*2 }, { name:`コル`, qty: tier*50 }];
+}
+
+// ── 宿屋マスター（フロア帯別）──────────────────────────────────────────
+function getInnsByFloor(floor) {
+  const band = Math.ceil(floor/10)*10;
+  return [
+    { id:`inn_basic_${band}`,  name:`${floor}層 基本宿屋`,    cost: 50*Math.ceil(floor/10), type:"basic",   facilities:["HP/MP回復","セーブ","放置拠点"] },
+    { id:`inn_forge_${band}`,  name:`${floor}層 鍛冶付き宿屋`, cost:120*Math.ceil(floor/10), type:"forge",   facilities:["HP/MP回復","セーブ","放置拠点","放置クラフト"] },
+    { id:`inn_tavern_${band}`, name:`${floor}層 居酒屋宿`,    cost: 80*Math.ceil(floor/10), type:"tavern",  facilities:["HP/MP回復","料理バフ","セーブ"] },
+    { id:`house_${band}`,      name:`${floor}層 マイホーム`,  cost:0, type:"house", own:false,
+      buyReq:`T${Math.ceil(floor/10)} 木材×50 + ${5000*Math.ceil(floor/10)}コル`,
+      facilities:["宿泊費永久免除","施設カスタマイズ"] },
+  ];
+}
+
+// ── 初期パーティ定義 ──────────────────────────────────────────────────
+const INITIAL_PARTY = [
+  { id:0, name:"キリト",  weaponType:"sword1h",  row:"front" },
+  { id:1, name:"アスナ",  weaponType:"rapier",   row:"front" },
+  { id:2, name:"クライン",weaponType:"katana",   row:"back"  },
+  { id:3, name:"リズベット",weaponType:"hammer", row:"back"  },
+];
+
+// ── マップ生成 ──────────────────────────────────────────────────────────
+const MAP_SIZE = 15;
+
+function generateFloorMap(floor, seed) {
+  // シード付き疑似乱数
+  let s = seed || (floor * 9301 + 49297);
+  function rng() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
+  function ri(min,max){ return Math.floor(rng()*(max-min+1))+min; }
+
+  const WALL=0, FLOOR_TILE=1, START=2, BOSS=3, TREASURE=4, TRAP=5, HIDDEN=6, VISITED=7;
+
+  // 全部壁で初期化
+  const grid = Array(MAP_SIZE).fill(null).map(()=>Array(MAP_SIZE).fill(WALL));
+
+  // ランダムウォークでダンジョン生成
+  function carve(x,y) {
+    grid[y][x] = FLOOR_TILE;
+    const dirs = [[0,-2],[0,2],[-2,0],[2,0]].sort(()=>rng()-0.5);
+    for(const [dx,dy] of dirs) {
+      const nx=x+dx, ny=y+dy;
+      if(nx>0&&nx<MAP_SIZE-1&&ny>0&&ny<MAP_SIZE-1&&grid[ny][nx]===WALL) {
+        grid[y+dy/2][x+dx/2] = FLOOR_TILE;
+        carve(nx,ny);
+      }
+    }
+  }
+  carve(1,1);
+
+  // スタート設定
+  grid[1][1] = START;
+
+  // ボス部屋（右下エリアのどこか）
+  let bossX, bossY;
+  for(let attempts=0;attempts<50;attempts++){
+    bossX = ri(MAP_SIZE-5, MAP_SIZE-2);
+    bossY = ri(MAP_SIZE-5, MAP_SIZE-2);
+    if(grid[bossY][bossX] === FLOOR_TILE){ grid[bossY][bossX] = BOSS; break; }
+  }
+
+  // 宝箱を散らす
+  let treasures = 0;
+  while(treasures < 4){
+    const tx=ri(1,MAP_SIZE-2), ty=ri(1,MAP_SIZE-2);
+    if(grid[ty][tx]===FLOOR_TILE){ grid[ty][tx]=TREASURE; treasures++; }
+  }
+
+  // トラップ
+  let traps = 0;
+  while(traps < 3){
+    const tx=ri(1,MAP_SIZE-2), ty=ri(1,MAP_SIZE-2);
+    if(grid[ty][tx]===FLOOR_TILE){ grid[ty][tx]=TRAP; traps++; }
+  }
+
+  // 隠しエリア（低確率）
+  if(rng()<0.3){
+    for(let a=0;a<20;a++){
+      const hx=ri(1,MAP_SIZE-2), hy=ri(1,MAP_SIZE-2);
+      if(grid[hy][hx]===FLOOR_TILE){ grid[hy][hx]=HIDDEN; break; }
+    }
+  }
+
+  return { grid, bossPos:{x:bossX,y:bossY}, startPos:{x:1,y:1}, seed:s };
+}
+
+// ── バージョン管理 ─────────────────────────────────────────────────────
+const SAVE_VERSION = 3;
+
+// デフォルトセーブデータの「形」
+function createDefaultSave() {
+  const party = INITIAL_PARTY.map(p => {
+    const wt = WEAPON_TYPES.find(w=>w.id===p.weaponType);
+    return {
+      id: p.id,
+      name: p.name,
+      title: wt ? wt.title : "冒険者",
+      weaponType: p.weaponType,
+      row: p.row,
+      lv: 8,
+      hp: 120, maxHp: 120,
+      mp:  60, maxMp:  60,
+      str: 18, atk: 22, vit: 15, agi: 16,
+      alive: true,
+      stun: 0,
+      statusEffects: [],
+      // 装備スロット
+      equip: {
+        weapon: null,
+        head:   null,
+        body:   null,
+        legs:   null,
+        acc:    null,
+      },
+      // 熟練度: weaponType→lv, craft→category→type→lv, gather→taskType→item→lv
+      proficiency: {
+        weapon:  Object.fromEntries(WEAPON_TYPES.map(w=>[w.id, 0])),
+        craft:   {
+          weapon:  Object.fromEntries(WEAPON_TYPES.map(w=>[w.id, 0])),
+          head:    Object.fromEntries(ARMOR_TYPES.head.map(a=>[a.id,0])),
+          body:    Object.fromEntries(ARMOR_TYPES.body.map(a=>[a.id,0])),
+          legs:    Object.fromEntries(ARMOR_TYPES.legs.map(a=>[a.id,0])),
+          acc:     Object.fromEntries(ARMOR_TYPES.acc.map(a=>[a.id,0])),
+          potion:  Object.fromEntries(CONSUMABLE_TYPES.potion.map(c=>[c.id,0])),
+          food:    Object.fromEntries(CONSUMABLE_TYPES.food.map(c=>[c.id,0])),
+          buff:    Object.fromEntries(CONSUMABLE_TYPES.buff.map(c=>[c.id,0])),
+          special: Object.fromEntries(CONSUMABLE_TYPES.special.map(c=>[c.id,0])),
+        },
+        gather:  Object.fromEntries(
+          GATHER_TASK_TYPES.map(t=>[t.id,
+            Object.fromEntries([
+              ...GATHER_ITEMS_BY_FLOOR_BAND["1-10"],
+              ...GATHER_ITEMS_BY_FLOOR_BAND["11-25"]
+            ].map(it=>[it.id,0]))
+          ])
+        ),
+      },
+      // OSS (10スロット)
+      oss: Array(10).fill(null).map((_,i)=>({ slot:i, name:"", sequence:[], mp:0, stun:0, power:0, empty:true })),
+    };
+  });
+
+  return {
+    _version: SAVE_VERSION,
+    _gameVersion: GAME_VERSION,
+    floor: 1,
+    node: 0,
+    col: 1200,
+    saveCount: 0,
+    elapsedSeconds: 0,
+    party: party,
+    selectedChar: 0,
+
+    // 戦闘状態
+    battle: {
+      active: false,
+      dungeon: false,   // ダンジョン侵入フラグ
+      enemyData: null,
+      timeline: [],
+      turnIdx: 0,
+      log: [],
+      mapData: null,    // 現在マップ
+      playerPos: {x:1, y:1},
+      visitedNodes: [], // 訪問済みセル [{x,y}]
+      respawnPos: {x:1, y:1},
+    },
+
+    // タスク割り当て (charId → taskId)
+    idleTasks: {},
+    idleFloor: 1,
+
+    // 宿屋
+    currentInnId: "inn_basic_10",
+    innFloor: 1,
+
+    // インベントリ (アイテムID→数量 or 装備オブジェクト配列)
+    inventory: {
+      stackable: {},   // id→qty
+      equipment: [],   // [{uid, itemId, name, type, tier, stats, inscribed}]
+    },
+
+    // マップ記録 (floor→mapData)
+    floorMaps: {},
+    // 踏破フラグ
+    clearedFloors: [],
+  };
+}
+
+// Object.assignベースのマージ（将来バージョン変更でも安全）
+function mergeSaveData(saved, defaults) {
+  if(!saved || typeof saved !== 'object') return defaults;
+  function deepMerge(def, sv) {
+    if(sv === null || sv === undefined) return def;
+    if(typeof def !== 'object' || Array.isArray(def)) return sv !== undefined ? sv : def;
+    const result = Object.assign({}, def);
+    for(const key of Object.keys(def)) {
+      if(key in sv) {
+        result[key] = deepMerge(def[key], sv[key]);
+      }
+    }
+    return result;
+  }
+  return deepMerge(defaults, saved);
+}
+
+// Base64エンコード/デコード（UTF-8対応）
+function encodeBase64(obj) {
+  try {
+    return btoa(encodeURIComponent(JSON.stringify(obj)).replace(/%([0-9A-F]{2})/g,(_,p1)=>String.fromCharCode('0x'+p1)));
+  } catch(e){ return null; }
+}
+function decodeBase64(str) {
+  try {
+    return JSON.parse(decodeURIComponent(Array.from(atob(str),c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')));
+  } catch(e){ return null; }
+}
+
+// UID生成
+function genUID() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+}
+
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// AINCRAD CHRONICLES — game.js
+// ゲーム状態管理 & コアロジック
+// ═══════════════════════════════════════════════════════════════════════
+
+const SAVE_KEY = "aincrad_v3";
+
+let G = createDefaultSave();
+let _timerInterval = null;
+let _idleInterval  = null;
+let _autoHealInterval = null;
+
+// ── セーブ/ロード ──────────────────────────────────────────────────────
+function saveGame() {
+  G.saveCount++;
+  const encoded = encodeBase64(G);
+  if(encoded) localStorage.setItem(SAVE_KEY, encoded);
+  updateHeader();
+  notify("セーブ完了", "");
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return;
+    const decoded = decodeBase64(raw);
+    if(!decoded) return;
+    // バージョンが古い場合はマージで補完
+    G = mergeSaveData(decoded, createDefaultSave());
+  } catch(e) { console.warn("Load failed:", e); }
+}
+
+// ── ヘッダー更新 ───────────────────────────────────────────────────────
+function updateHeader() {
+  document.getElementById("floorBadge").textContent = `FLOOR ${G.floor} / 100`;
+  document.getElementById("saveCount").textContent  = G.saveCount;
+  document.getElementById("colDisplay").textContent = G.col.toLocaleString("ja");
+  document.getElementById("progressDisplay").textContent = G.floor + "F";
+}
+
+// ── タイマー ────────────────────────────────────────────────────────────
+function startTimer() {
+  _timerInterval = setInterval(() => {
+    G.elapsedSeconds++;
+    const h = String(Math.floor(G.elapsedSeconds/3600)).padStart(2,"0");
+    const m = String(Math.floor(G.elapsedSeconds/60%60)).padStart(2,"0");
+    const s = String(G.elapsedSeconds%60).padStart(2,"0");
+    document.getElementById("gameTime").textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
+
+// ── 放置タスク処理 ──────────────────────────────────────────────────────
+function startIdleLoop() {
+  _idleInterval = setInterval(() => {
+    let changed = false;
+    for(const [charIdStr, taskId] of Object.entries(G.idleTasks)) {
+      const charId = parseInt(charIdStr);
+      const char = G.party[charId];
+      if(!char || !char.alive || !taskId) continue;
+      const taskType = GATHER_TASK_TYPES.find(t=>t.id===taskId);
+      if(!taskType) continue;
+      // 採取アイテムを1〜3個ランダムに獲得
+      const items = getGatherItemsByFloor(G.idleFloor);
+      if(items.length > 0) {
+        const item = items[Math.floor(Math.random()*items.length)];
+        const qty = 1 + Math.floor(Math.random()*3);
+        addStackItem(item.id, item.name, qty);
+        // 熟練度UP
+        const prof = char.proficiency.gather[taskId];
+        if(prof && item.id in prof) {
+          prof[item.id] = Math.min(100, prof[item.id] + 1);
+        }
+        changed = true;
+      }
+    }
+    if(changed && document.getElementById("panel-idle")?.classList.contains("active")) {
+      renderIdle();
+    }
+  }, 3000);
+}
+
+// ── 自動HP回復（ダンジョン外） ─────────────────────────────────────────
+function startAutoHeal() {
+  _autoHealInterval = setInterval(() => {
+    if(G.battle.dungeon) return;
+    let healed = false;
+    G.party.forEach(c => {
+      if(!c.alive) return;
+      if(c.hp < c.maxHp) { c.hp = Math.min(c.maxHp, c.hp + 2); healed = true; }
+      if(c.mp < c.maxMp) { c.mp = Math.min(c.maxMp, c.mp + 1); healed = true; }
+    });
+    if(healed) renderRightPanel();
+  }, 5000);
+}
+
+// ── インベントリ操作 ────────────────────────────────────────────────────
+function addStackItem(id, name, qty) {
+  if(!G.inventory.stackable[id]) G.inventory.stackable[id] = { name, qty:0 };
+  G.inventory.stackable[id].qty += qty;
+}
+function removeStackItem(id, qty) {
+  if(!G.inventory.stackable[id]) return false;
+  if(G.inventory.stackable[id].qty < qty) return false;
+  G.inventory.stackable[id].qty -= qty;
+  if(G.inventory.stackable[id].qty <= 0) delete G.inventory.stackable[id];
+  return true;
+}
+function hasItem(id, qty=1) {
+  return (G.inventory.stackable[id]?.qty || 0) >= qty;
+}
+function addEquipment(item) {
+  G.inventory.equipment.push({ uid: genUID(), ...item });
+}
+
+// ── 装備変更 ────────────────────────────────────────────────────────────
+function equipItem(charId, slot, uid) {
+  const char = G.party[charId];
+  if(!char) return;
+  // 現在の装備を外してインベントリへ
+  if(char.equip[slot]) {
+    addEquipment({ ...char.equip[slot] });
+  }
+  if(uid === null) {
+    char.equip[slot] = null;
+  } else {
+    const idx = G.inventory.equipment.findIndex(e=>e.uid===uid);
+    if(idx === -1) return;
+    const item = G.inventory.equipment.splice(idx, 1)[0];
+    char.equip[slot] = item;
+    // 武器変更 → 称号変更
+    if(slot === "weapon" && item.weaponTypeId) {
+      const wt = WEAPON_TYPES.find(w=>w.id===item.weaponTypeId);
+      if(wt) char.title = wt.title;
+    }
+  }
+  renderRightPanel();
+  if(document.getElementById("panel-equip")?.classList.contains("active")) renderEquip();
+}
+
+// ── マップ管理 ──────────────────────────────────────────────────────────
+function getOrCreateMap(floor) {
+  if(!G.floorMaps[floor]) {
+    G.floorMaps[floor] = generateFloorMap(floor);
+    G.floorMaps[floor].visited = [];
+  }
+  return G.floorMaps[floor];
+}
+
+function enterDungeon() {
+  const map = getOrCreateMap(G.floor);
+  G.battle.dungeon   = true;
+  G.battle.active    = false;
+  G.battle.mapData   = map;
+  G.battle.log       = [];
+  // リスポーン位置か初期位置
+  if(G.battle.respawnPos && map.visited && map.visited.length > 0) {
+    G.battle.playerPos = { ...G.battle.respawnPos };
+  } else {
+    G.battle.playerPos = { ...map.startPos };
+    G.battle.respawnPos = { ...map.startPos };
+  }
+  if(!map.visited) map.visited = [];
+  markVisited(G.battle.playerPos.x, G.battle.playerPos.y);
+  addBattleLog("--- ダンジョン侵入 ---", "log-sys");
+  renderBattlePanel();
+}
+
+function markVisited(x, y) {
+  const map = G.battle.mapData;
+  if(!map) return;
+  if(!map.visited) map.visited = [];
+  if(!map.visited.find(v=>v.x===x&&v.y===y)) map.visited.push({x,y});
+}
+
+function escapeDungeon() {
+  if(G.floor >= 75) { notify("75層以降は脱出不可！","danger"); return; }
+  G.battle.respawnPos = { ...G.battle.playerPos };
+  G.battle.dungeon    = false;
+  G.battle.active     = false;
+  addBattleLog("--- 戦線離脱 ---","log-sys");
+  notify("戦線離脱。同じ場所からリスポーン可能");
+  renderBattlePanel();
+}
+
+function getAdjacentMoves() {
+  const pos = G.battle.playerPos;
+  const map = G.battle.mapData;
+  if(!map) return [];
+  const TILE = map.grid;
+  const moves = [];
+  const dirs = [{dx:0,dy:-1,name:"北"},{dx:1,dy:0,name:"東"},{dx:0,dy:1,name:"南"},{dx:-1,dy:0,name:"西"}];
+  for(const d of dirs) {
+    const nx = pos.x+d.dx, ny = pos.y+d.dy;
+    if(nx<0||ny<0||nx>=MAP_SIZE||ny>=MAP_SIZE) continue;
+    if(TILE[ny][nx] === 0) continue; // 壁
+    const tileType = TILE[ny][nx];
+    const visited  = map.visited?.find(v=>v.x===nx&&v.y===ny);
+    moves.push({ nx,ny,dir:d.name, tileType, visited });
+  }
+  return moves;
+}
+
+function moveToTile(nx, ny) {
+  const map = G.battle.mapData;
+  const tile = map.grid[ny][nx];
+  G.battle.playerPos = {x:nx, y:ny};
+  markVisited(nx, ny);
+
+  const WALL=0,FLOOR_TILE=1,START=2,BOSS=3,TREASURE=4,TRAP=5,HIDDEN=6;
+
+  if(tile === BOSS) {
+    addBattleLog("⚠ ボス部屋に踏み込んだ！","log-warn");
+    startEncounter(true);
+  } else if(tile === TREASURE) {
+    const reward = 50 + G.floor * 10;
+    G.col += reward;
+    addBattleLog(`宝箱発見! +${reward}コル`, "log-heal");
+    notify(`宝箱: +${reward}コル`);
+    map.grid[ny][nx] = FLOOR_TILE; // 開封済みに
+    renderBattlePanel();
+  } else if(tile === TRAP) {
+    const dmg = 10 + G.floor * 2;
+    const c = G.party.find(p=>p.alive);
+    if(c) { c.hp = Math.max(1, c.hp - dmg); }
+    addBattleLog(`トラップ発動！ ${dmg}ダメージ！`,"log-warn");
+    notify(`トラップ: ${dmg}ダメージ！`,"warn");
+    map.grid[ny][nx] = FLOOR_TILE;
+    renderBattlePanel();
+  } else if(tile === HIDDEN) {
+    addBattleLog("隠しエリア発見！","log-skill");
+    notify("隠しエリア発見！ レアドロップチャンス！");
+    startEncounter(false, true);
+  } else {
+    // 通常フロア: ランダムエンカウント
+    if(Math.random() < 0.4) {
+      startEncounter(false);
+    } else {
+      addBattleLog(`${G.battle.playerPos.x},${G.battle.playerPos.y} 移動`,"log-sys");
+      renderBattlePanel();
+    }
+  }
+  updateHeader();
+}
+
+// ── エンカウント ────────────────────────────────────────────────────────
+const ENEMY_POOL = [
+  { name:"ブルーワイリンク",  hp:80,  maxHp:80,  atk:12, agi:8,  phase:1, maxPhase:1, reward:40  },
+  { name:"コボルト戦士",      hp:140, maxHp:140, atk:18, agi:10, phase:1, maxPhase:1, reward:70  },
+  { name:"ストレイ・レイダー",hp:180, maxHp:180, atk:22, agi:14, phase:1, maxPhase:2, reward:110 },
+  { name:"ゴブリンキャプテン",hp:160, maxHp:160, atk:20, agi:12, phase:1, maxPhase:1, reward:90  },
+  { name:"デッドガード",      hp:200, maxHp:200, atk:25, agi:8,  phase:1, maxPhase:2, reward:130 },
+];
+const BOSS_POOL = [
+  { name:"【層主】イルファング",hp:400,maxHp:400,atk:35,agi:12,phase:1,maxPhase:3,reward:500,isBoss:true },
+  { name:"【層主】幻月獣",      hp:500,maxHp:500,atk:40,agi:16,phase:1,maxPhase:3,reward:600,isBoss:true },
+];
+
+function startEncounter(isBoss=false, isHidden=false) {
+  let template;
+  if(isBoss) {
+    template = BOSS_POOL[Math.floor(Math.random()*BOSS_POOL.length)];
+  } else if(isHidden) {
+    template = ENEMY_POOL[ENEMY_POOL.length-1];
+  } else {
+    const idx = Math.min(Math.floor(G.floor/2), ENEMY_POOL.length-1);
+    template = ENEMY_POOL[Math.floor(Math.random()*(idx+1))];
+  }
+  G.battle.enemyData = JSON.parse(JSON.stringify(template));
+  G.battle.active    = true;
+  buildTimeline();
+  addBattleLog(`${G.battle.enemyData.name} が現れた！`, "log-warn");
+  if(isBoss) addBattleLog("⚠ ボス戦！ 脱出不可！","log-warn");
+  renderBattlePanel();
+}
+
+// ── CTBタイムライン ─────────────────────────────────────────────────────
+function buildTimeline() {
+  const units = [];
+  G.party.filter(p=>p.alive).forEach(p => {
+    units.push({ type:"player", id:p.id, name:p.name, icon:["⚔","🤺","🌙","🔨"][p.id]||"⚔", speed:p.agi });
+  });
+  if(G.battle.enemyData) {
+    units.push({ type:"enemy", id:-1, name:G.battle.enemyData.name.substr(0,5), icon:"💀", speed:G.battle.enemyData.agi });
+  }
+  units.sort((a,b)=>b.speed-a.speed);
+  G.battle.timeline = [];
+  for(let i=0;i<14;i++) G.battle.timeline.push({...units[i%units.length]});
+  G.battle.turnIdx = 0;
+}
+
+function getCurrentTurnUnit() {
+  return G.battle.timeline[G.battle.turnIdx];
+}
+
+function nextTurn() {
+  const len = G.battle.timeline.length;
+  let safety = 0;
+  do {
+    G.battle.turnIdx = (G.battle.turnIdx+1) % len;
+    const u = G.battle.timeline[G.battle.turnIdx];
+    if(u.type==="enemy") break;
+    if(G.party[u.id]?.alive) break;
+    safety++;
+  } while(safety < len+2);
+  renderRightPanel();
+  renderBattlePanel();
+  // 敵のターンなら自動実行
+  const cur = getCurrentTurnUnit();
+  if(cur && cur.type==="enemy" && G.battle.active) {
+    setTimeout(enemyTurn, 900);
+  }
+}
+
+function playerAction(type, extra=null) {
+  const cur = getCurrentTurnUnit();
+  if(!cur || cur.type!=="player") return;
+  const attacker = G.party[cur.id];
+  if(!attacker || !attacker.alive) { nextTurn(); return; }
+
+  // 硬直チェック
+  if(attacker.stun > 0) {
+    attacker.stun--;
+    addBattleLog(`${attacker.name}: 硬直 (残${attacker.stun}T)`,"log-sys");
+    nextTurn(); return;
+  }
+
+  if(type === "attack") {
+    const dmg = ri(attacker.atk-3, attacker.atk+5);
+    dealEnemyDamage(dmg);
+    addBattleLog(`${attacker.name} 通常攻撃 → ${dmg}ダメージ`,"log-dmg");
+    showDmgPopup(dmg, "#ff6644");
+  }
+  else if(type === "oss" && extra) {
+    const oss = attacker.oss[extra];
+    if(!oss || oss.empty) return;
+    if(attacker.mp < oss.mp) { notify("MPが足りない！","warn"); return; }
+    attacker.mp -= oss.mp;
+    const dmg = Math.round(attacker.atk * oss.power / 100);
+    dealEnemyDamage(dmg);
+    attacker.stun = oss.stun;
+    addBattleLog(`✨ ${attacker.name}「${oss.name}」→ ${dmg}ダメージ！ (硬直${oss.stun}T)`,"log-skill");
+    showDmgPopup(dmg, "#a060ff");
+  }
+  else if(type === "switch") {
+    attacker.row = attacker.row==="front" ? "back" : "front";
+    addBattleLog(`${attacker.name} スイッチ (前後衛入替)`,"log-skill");
+    renderRightPanel();
+  }
+  else if(type === "item" && extra) {
+    useItemInBattle(attacker, extra);
+  }
+
+  checkEnemyDeath();
+  if(G.battle.active) nextTurn();
+}
+
+function dealEnemyDamage(dmg) {
+  const e = G.battle.enemyData;
+  if(!e) return;
+  e.hp = Math.max(0, e.hp - dmg);
+  checkPhaseChange(e);
+}
+
+function checkPhaseChange(e) {
+  if(e.maxPhase >= 2 && e.hp/e.maxHp < 0.5 && e.phase===1) {
+    e.phase=2; e.atk=Math.round(e.atk*1.3);
+    addBattleLog(`⚠ ${e.name} フェーズ2！ ATK上昇！`,"log-warn");
+  }
+  if(e.maxPhase >= 3 && e.hp/e.maxHp < 0.2 && e.phase===2) {
+    e.phase=3; e.atk=Math.round(e.atk*1.2);
+    addBattleLog(`⚠ ${e.name} フェーズ3！ 最終形態！`,"log-warn");
+  }
+}
+
+function enemyTurn() {
+  if(!G.battle.active || !G.battle.enemyData) return;
+  const e    = G.battle.enemyData;
+  const front = G.party.filter(p=>p.alive&&p.row==="front");
+  const alive = G.party.filter(p=>p.alive);
+  if(alive.length===0){ triggerGameOver(); return; }
+  const target = (front.length>0?front:alive)[0];
+
+  const actions = ["通常攻撃","連続攻撃","部位狙い"];
+  if(e.isBoss) actions.push("特殊技");
+  const action = actions[Math.floor(Math.random()*actions.length)];
+
+  if(action==="連続攻撃") {
+    const d1=ri(e.atk-3,e.atk+2), d2=ri(e.atk-5,e.atk);
+    target.hp = Math.max(0,target.hp-d1);
+    target.hp = Math.max(0,target.hp-d2);
+    addBattleLog(`${e.name} 連続攻撃 → ${target.name}に${d1}+${d2}ダメージ！`,"log-dmg");
+  } else if(action==="特殊技"&&e.isBoss) {
+    alive.forEach(p=>{ const d=ri(e.atk-8,e.atk-2); p.hp=Math.max(0,p.hp-d); });
+    addBattleLog(`⚠ ${e.name} 特殊技 → 全体攻撃！`,"log-warn");
+  } else {
+    const dmg = ri(e.atk-4,e.atk+4);
+    target.hp = Math.max(0,target.hp-dmg);
+    addBattleLog(`${e.name} ${action} → ${target.name}に${dmg}ダメージ！`,"log-dmg");
+  }
+
+  // 戦闘不能チェック
+  G.party.forEach(p=>{ if(p.hp<=0) p.alive=false; });
+  if(G.party.every(p=>!p.alive)) { triggerGameOver(); return; }
+
+  renderRightPanel();
+  nextTurn();
+}
+
+function checkEnemyDeath() {
+  const e = G.battle.enemyData;
+  if(!e || e.hp>0) return;
+  G.battle.active = false;
+  G.col += e.reward;
+  addBattleLog(`${e.name} 撃破！ +${e.reward}コル`,"log-heal");
+  notify(`${e.name} 撃破！ +${e.reward}コル`);
+
+  // 経験値・LVアップ
+  G.party.filter(p=>p.alive).forEach(p=>{
+    // 武器熟練度UP
+    const wt = p.weaponType;
+    if(wt && p.proficiency.weapon[wt] !== undefined) {
+      p.proficiency.weapon[wt] = Math.min(100, p.proficiency.weapon[wt]+1);
+    }
+    if(ri(1,4)===1) {
+      p.lv++; p.maxHp+=8; p.hp=Math.min(p.maxHp,p.hp+8);
+      p.maxMp+=4; p.mp=Math.min(p.maxMp,p.mp+4); p.atk++;
+      addBattleLog(`🎉 ${p.name} Lv.${p.lv}！`,"log-heal");
+    }
+  });
+
+  // ボスなら層クリア
+  if(e.isBoss) {
+    if(!G.clearedFloors.includes(G.floor)) G.clearedFloors.push(G.floor);
+    addBattleLog(`=== ${G.floor}層クリア！ ===`,"log-skill");
+    G.floor++;
+    G.floorMaps[G.floor] = null; // 新フロアのマップをリセット
+    G.battle.dungeon = false;
+    G.battle.mapData = null;
+    notify(`${G.floor-1}層クリア → ${G.floor}層へ`);
+  } else {
+    G.battle.enemyData = null;
+    // 戦闘後にルート選択へ戻る
+  }
+  updateHeader();
+  renderBattlePanel();
+}
+
+function useItemInBattle(char, itemId) {
+  if(!hasItem(itemId)) { notify("アイテムが無い","warn"); return; }
+  removeStackItem(itemId,1);
+  if(itemId.includes("hp_potion")) {
+    const amount = itemId.includes("_l") ? 250 : itemId.includes("_m") ? 120 : 50;
+    char.hp = Math.min(char.maxHp, char.hp+amount);
+    addBattleLog(`${char.name} HPポーション使用 +${amount}HP`,"log-heal");
+  } else if(itemId.includes("mp_potion")) {
+    const amount = itemId.includes("_m") ? 80 : 30;
+    char.mp = Math.min(char.maxMp, char.mp+amount);
+    addBattleLog(`${char.name} MPポーション使用 +${amount}MP`,"log-heal");
+  }
+  renderRightPanel();
+}
+
+function triggerGameOver() {
+  G.battle.active  = false;
+  G.battle.dungeon = false;
+  addBattleLog("=== パーティ全滅 === GAME OVER ===","log-warn");
+  setTimeout(()=>{ document.getElementById("deathOverlay").classList.add("active"); }, 600);
+}
+
+function restartGame() {
+  // 熟練度を保存
+  const savedProf = G.party.map(p=>JSON.parse(JSON.stringify(p.proficiency)));
+  const cleared   = [...G.clearedFloors];
+  G = createDefaultSave();
+  G.party.forEach((p,i)=>{ p.proficiency = savedProf[i] || p.proficiency; });
+  G.clearedFloors = cleared;
+  G.col = 100;
+  document.getElementById("deathOverlay").classList.remove("active");
+  updateHeader();
+  showPanel("dashboard");
+  notify("熟練度保持。Lv1からリスタート！");
+}
+
+// ── バトルログ ──────────────────────────────────────────────────────────
+function addBattleLog(text, cls="") {
+  G.battle.log.push({text,cls});
+  if(G.battle.log.length>80) G.battle.log.shift();
+  const el = document.getElementById("combatLog");
+  if(!el) return;
+  const div = document.createElement("div");
+  div.className = `log-entry ${cls}`;
+  div.textContent = text;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── ダメージポップアップ ────────────────────────────────────────────────
+function showDmgPopup(dmg, color="#ff4444") {
+  const el = document.getElementById("enemyDisplayArea");
+  if(!el) return;
+  const rect = el.getBoundingClientRect();
+  const div  = document.createElement("div");
+  div.className = "damage-popup";
+  div.textContent = dmg;
+  div.style.cssText = `left:${rect.left+ri(20,rect.width-20)}px;top:${rect.top+ri(5,25)}px;color:${color};`;
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(), 1200);
+}
+
+// ── ユーティリティ ──────────────────────────────────────────────────────
+function ri(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function notify(msg, type="") {
+  const el = document.createElement("div");
+  el.className = `notification ${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+// ── 初期化 ──────────────────────────────────────────────────────────────
+function initGame() {
+  loadGame();
+  updateHeader();
+  renderRightPanel();
+  showPanel("dashboard");
+  startTimer();
+  startIdleLoop();
+  startAutoHeal();
+  setTimeout(()=>notify("⚔ アインクラッド・クロニクルへようこそ"), 400);
+}
+
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// AINCRAD CHRONICLES — ui.js
+// 全タブ描画ロジック
+// ═══════════════════════════════════════════════════════════════════════
+
+let _currentPanel = "dashboard";
+
+// ── パネル切替 ──────────────────────────────────────────────────────────
+function showPanel(id) {
+  _currentPanel = id;
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const panel = document.getElementById("panel-"+id);
+  const navEl  = document.getElementById("nav-"+id);
+  if(panel) panel.classList.add("active");
+  if(navEl)  navEl.classList.add("active");
+  refreshPanel(id);
+}
+
+function refreshPanel(id) {
+  switch(id) {
+    case "dashboard":  renderDashboard(); break;
+    case "battle":     renderBattlePanel(); break;
+    case "map":        renderMapPanel(); break;
+    case "oss":        renderOSSPanel(); break;
+    case "skills":     renderSkillsPanel(); break;
+    case "idle":       renderIdle(); break;
+    case "craft":      renderCraft(); break;
+    case "inn":        renderInn(); break;
+    case "inventory":  renderInventory(); break;
+    case "equip":      renderEquip(); break;
+  }
+  renderRightPanel();
+}
+
+// ── 右パネル（パーティステータス）──────────────────────────────────────
+function renderRightPanel() {
+  const container = document.getElementById("partyCards");
+  if(!container) return;
+  container.innerHTML = "";
+  G.party.forEach((c,i) => {
+    const div = document.createElement("div");
+    div.className = `char-card ${c.row==="front"?"front-row":"back-row"} ${i===G.selectedChar?"selected":""} ${!c.alive?"dead":""}`;
+    div.onclick = ()=>{ G.selectedChar=i; renderRightPanel(); };
+    div.innerHTML = `
+      <div class="char-name">${c.name}</div>
+      <div class="char-title">${c.title||"冒険者"}</div>
+      <div class="stat-bar">
+        <div class="stat-bar-label"><span>HP</span><span>${c.hp}/${c.maxHp}</span></div>
+        <div class="bar-track"><div class="bar-fill hp" style="width:${pct(c.hp,c.maxHp)}%"></div></div>
+      </div>
+      <div class="stat-bar">
+        <div class="stat-bar-label"><span>MP</span><span>${c.mp}/${c.maxMp}</span></div>
+        <div class="bar-track"><div class="bar-fill mp" style="width:${pct(c.mp,c.maxMp)}%"></div></div>
+      </div>
+      ${!c.alive?'<div class="dead-label">── 戦闘不能 ──</div>':""}
+      ${c.stun>0?`<div class="stun-label">⚡ 硬直${c.stun}T</div>`:""}
+    `;
+    container.appendChild(div);
+  });
+
+  const c = G.party[G.selectedChar];
+  if(!c) return;
+  document.getElementById("selectedCharStats").innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-name">LV</div><div class="stat-val">${c.lv}</div></div>
+      <div class="stat-box"><div class="stat-name">HP</div><div class="stat-val" style="font-size:14px">${c.hp}</div></div>
+      <div class="stat-box"><div class="stat-name">MP</div><div class="stat-val" style="font-size:14px">${c.mp}</div></div>
+      <div class="stat-box"><div class="stat-name">STR</div><div class="stat-val">${c.str}</div></div>
+      <div class="stat-box"><div class="stat-name">ATK</div><div class="stat-val">${c.atk}</div></div>
+      <div class="stat-box"><div class="stat-name">VIT</div><div class="stat-val">${c.vit}</div></div>
+      <div class="stat-box"><div class="stat-name">AGI</div><div class="stat-val">${c.agi}</div></div>
+    </div>
+    <div style="margin-top:8px; font-size:10px; color:var(--text-secondary);">
+      武器種: <span style="color:var(--accent-purple)">${WEAPON_TYPES.find(w=>w.id===c.weaponType)?.name||"未設定"}</span>
+    </div>
+  `;
+
+  const weaponEquip = c.equip?.weapon;
+  const headEquip   = c.equip?.head;
+  document.getElementById("equipInfo").innerHTML = `
+    <div style="font-size:11px; line-height:2; color:var(--text-secondary);">
+      <div>武器: <span style="color:var(--text-primary)">${weaponEquip?.name||"なし"}</span></div>
+      <div>頭部: <span style="color:var(--text-primary)">${headEquip?.name||"なし"}</span></div>
+      <div>胴体: <span style="color:var(--text-primary)">${c.equip?.body?.name||"なし"}</span></div>
+      <div>脚部: <span style="color:var(--text-primary)">${c.equip?.legs?.name||"なし"}</span></div>
+      <div>装飾: <span style="color:var(--text-primary)">${c.equip?.acc?.name||"なし"}</span></div>
+    </div>
+  `;
+}
+
+function pct(v,mx){ return Math.max(0,Math.min(100,Math.round(v/mx*100))); }
+
+// ══════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  document.getElementById("dashFloor").textContent = G.floor+"F";
+  document.getElementById("dashNode").textContent  = `(${G.battle.playerPos?.x||1},${G.battle.playerPos?.y||1})`;
+  document.getElementById("dashArea").textContent  = G.battle.dungeon?"ダンジョン探索中":"始まりの街";
+  document.getElementById("dashStatus").textContent = G.battle.active?"⚔ 戦闘中":G.battle.dungeon?"🗺 探索中":"🏠 街";
+
+  const ov = document.getElementById("partyOverview");
+  ov.innerHTML = "";
+  G.party.forEach(c=>{
+    const div=document.createElement("div");
+    div.className=`char-card ${!c.alive?"dead":""}`;
+    div.innerHTML=`
+      <div class="char-name">${c.name}</div>
+      <div class="char-title">${c.title||"冒険者"}</div>
+      <div class="stat-bar">
+        <div class="stat-bar-label"><span>HP</span><span>${c.hp}/${c.maxHp}</span></div>
+        <div class="bar-track"><div class="bar-fill hp" style="width:${pct(c.hp,c.maxHp)}%"></div></div>
+      </div>
+    `;
+    ov.appendChild(div);
+  });
+
+  const taskCount = Object.keys(G.idleTasks).filter(k=>G.idleTasks[k]).length;
+  document.getElementById("dashTasks").textContent = taskCount > 0 ? `${taskCount}人が放置タスク中` : "全員待機中";
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// BATTLE
+// ══════════════════════════════════════════════════════════════════════
+function renderBattlePanel() {
+  // ダンジョン未侵入
+  if(!G.battle.dungeon) {
+    document.getElementById("battleNotStarted").style.display = "block";
+    document.getElementById("battleActive").style.display     = "none";
+    document.getElementById("battleRouteSelect").style.display = "none";
+    document.getElementById("battleFightUI").style.display    = "none";
+    return;
+  }
+  document.getElementById("battleNotStarted").style.display = "none";
+  document.getElementById("battleActive").style.display     = "block";
+
+  // 戦闘中
+  if(G.battle.active) {
+    document.getElementById("battleRouteSelect").style.display = "none";
+    document.getElementById("battleFightUI").style.display     = "block";
+    renderFightUI();
+  } else {
+    // ルート選択
+    document.getElementById("battleRouteSelect").style.display = "block";
+    document.getElementById("battleFightUI").style.display     = "none";
+    renderRouteSelect();
+  }
+  document.getElementById("battleFloorLabel").textContent = `${G.floor}F — (${G.battle.playerPos?.x||1},${G.battle.playerPos?.y||1})`;
+}
+
+function renderRouteSelect() {
+  const moves = getAdjacentMoves();
+  const el    = document.getElementById("routeMoves");
+  el.innerHTML = "";
+  if(moves.length===0) {
+    el.innerHTML = '<div class="text-dim">移動可能な方向がない</div>';
+    return;
+  }
+  const TILE_NAMES = {1:"通路",2:"スタート",3:"⚠ボス部屋",4:"宝箱",5:"トラップ",6:"隠しエリア"};
+  moves.forEach(mv=>{
+    const tileLabel = TILE_NAMES[mv.tileType]||"通路";
+    const knownBoss = mv.tileType===3;
+    const btn=document.createElement("button");
+    btn.className = `route-btn ${mv.visited?"visited":""} ${knownBoss?"route-boss":""}`;
+    btn.innerHTML = `
+      <span class="route-dir">${mv.dir}</span>
+      <span class="route-tile">${mv.visited?"[踏破済み] ":""}<span style="color:${knownBoss?"var(--accent-red)":"inherit"}">${tileLabel}</span></span>
+      <span class="route-coords">(${mv.nx},${mv.ny})</span>
+    `;
+    btn.onclick = ()=> moveToTile(mv.nx, mv.ny);
+    el.appendChild(btn);
+  });
+
+  // 現在位置のミニマップ表示
+  renderMiniMapInBattle();
+}
+
+function renderMiniMapInBattle() {
+  const map = G.battle.mapData;
+  if(!map) return;
+  const el = document.getElementById("battleMiniMap");
+  if(!el) return;
+  const pos = G.battle.playerPos;
+  const viewR = 4; // 視野半径
+  el.innerHTML = "";
+
+  for(let dy=-viewR; dy<=viewR; dy++){
+    const row=document.createElement("div");
+    row.style.display="flex";
+    for(let dx=-viewR; dx<=viewR; dx++){
+      const tx=pos.x+dx, ty=pos.y+dy;
+      const cell=document.createElement("div");
+      cell.className="mini-cell";
+      if(tx<0||ty<0||tx>=MAP_SIZE||ty>=MAP_SIZE||map.grid[ty][tx]===0) {
+        cell.classList.add("mc-wall");
+      } else {
+        const visited = map.visited?.find(v=>v.x===tx&&v.y===ty);
+        if(dx===0&&dy===0) { cell.classList.add("mc-player"); cell.textContent="@"; }
+        else if(visited) {
+          const t=map.grid[ty][tx];
+          cell.classList.add("mc-visited");
+          cell.textContent = t===3?"B":t===4?"T":t===5?"!":t===6?"?":"·";
+        } else { cell.classList.add("mc-fog"); }
+      }
+      row.appendChild(cell);
+    }
+    el.appendChild(row);
+  }
+}
+
+function renderFightUI() {
+  const e = G.battle.enemyData;
+  if(!e) return;
+  document.getElementById("enemyName").textContent  = e.name;
+  document.getElementById("enemyPhase").textContent = `PHASE ${e.phase} / ${e.maxPhase}${e.isBoss?" [BOSS]":""}`;
+  document.getElementById("enemyHPText").textContent= `${e.hp} / ${e.maxHp}`;
+  document.getElementById("enemyHPBar").style.width = pct(e.hp,e.maxHp)+"%";
+
+  // タイムライン
+  const tl=document.getElementById("timelineTrack");
+  if(tl){ tl.innerHTML="";
+    G.battle.timeline.forEach((u,i)=>{
+      const stunned=u.type==="player"&&G.party[u.id]?.stun>0;
+      const div=document.createElement("div"); div.className="tl-unit";
+      div.innerHTML=`
+        <div class="tl-icon ${u.type} ${i===G.battle.turnIdx?"current":""}" style="${stunned?"filter:grayscale(1);":""}">
+          ${stunned?"⚡":u.icon}
+        </div>
+        <div class="tl-name">${u.name}</div>`;
+      tl.appendChild(div);
+    });
+  }
+
+  const cur = getCurrentTurnUnit();
+  const isPlayer = cur?.type==="player";
+  const turnEl = document.getElementById("turnIndicator");
+  if(turnEl){
+    if(isPlayer){
+      const c=G.party[cur.id];
+      turnEl.textContent=`${c?.name} のターン`;
+      turnEl.style.color="var(--accent-cyan)";
+      document.getElementById("actionTitle").textContent=`行動選択: ${c?.name}`;
+    } else {
+      turnEl.textContent=`${e.name} のターン`;
+      turnEl.style.color="var(--accent-red)";
+    }
+  }
+
+  // ボタン有効/無効
+  document.querySelectorAll(".action-btn").forEach(b=>b.disabled=!isPlayer);
+  const escBtn=document.getElementById("btnEscape");
+  if(escBtn) escBtn.disabled=!isPlayer||(G.floor>=75)||e.isBoss;
+
+  // OSS一覧
+  if(isPlayer) {
+    renderOSSQuickList(cur.id);
+  }
+}
+
+function renderOSSQuickList(charId) {
+  const char=G.party[charId];
+  const el=document.getElementById("ossQuickList");
+  if(!el||!char) return;
+  el.innerHTML="";
+  char.oss.forEach((oss,i)=>{
+    if(oss.empty) return;
+    const canUse=char.mp>=oss.mp;
+    const btn=document.createElement("button");
+    btn.className="oss-quick-btn";
+    btn.disabled=!canUse;
+    btn.innerHTML=`<span class="oqb-name">${oss.name}</span><span class="oqb-mp">MP:${oss.mp}</span><span class="oqb-pow">${oss.power}%</span>`;
+    btn.onclick=()=>playerAction("oss",i);
+    el.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// MAP
+// ══════════════════════════════════════════════════════════════════════
+function renderMapPanel() {
+  const map = getOrCreateMap(G.floor);
+  const el  = document.getElementById("mainMapGrid");
+  if(!el) return;
+  el.innerHTML="";
+
+  const TILE_COLORS = {0:"var(--map-wall)",1:"var(--map-floor)",2:"var(--accent-green)",
+    3:"var(--accent-red)",4:"var(--accent-gold)",5:"#ff8800",6:"var(--accent-purple)"};
+
+  for(let y=0;y<MAP_SIZE;y++){
+    const row=document.createElement("div");
+    row.className="map-row";
+    for(let x=0;x<MAP_SIZE;x++){
+      const cell=document.createElement("div");
+      const tile=map.grid[y][x];
+      const isPlayer=G.battle.playerPos?.x===x&&G.battle.playerPos?.y===y;
+      const visited=map.visited?.find(v=>v.x===x&&v.y===y);
+      cell.className="map-cell";
+      if(isPlayer){
+        cell.classList.add("mc-player-main"); cell.textContent="@";
+      } else if(tile===0){
+        cell.classList.add("mc-wall-main");
+      } else if(visited){
+        cell.classList.add("mc-visited-main");
+        if(tile===3) cell.textContent="B";
+        else if(tile===4) cell.textContent="T";
+        else if(tile===5) cell.textContent="!";
+        else if(tile===6) cell.textContent="?";
+        else if(tile===2) cell.textContent="S";
+      } else {
+        cell.classList.add("mc-fog-main");
+      }
+      row.appendChild(cell);
+    }
+    el.appendChild(row);
+  }
+
+  document.getElementById("mapFloorNum").textContent = G.floor;
+  document.getElementById("mapVisited").textContent  = (map.visited?.length||0)+"/"+
+    map.grid.flat().filter(t=>t>0).length;
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// OSS
+// ══════════════════════════════════════════════════════════════════════
+let _ossCharSel = 0;
+let _ossSlotSel = -1;
+let _ossBuildSeq = [];
+
+function renderOSSPanel() {
+  // キャラ選択
+  const charSel=document.getElementById("ossCharSelect");
+  charSel.innerHTML=G.party.map((c,i)=>`
+    <button class="char-sel-btn ${i===_ossCharSel?"active":""}" onclick="_ossCharSel=${i};renderOSSPanel()">
+      ${c.name}<br><span style="font-size:9px;color:var(--accent-purple)">${WEAPON_TYPES.find(w=>w.id===c.weaponType)?.name||""}</span>
+    </button>
+  `).join("");
+
+  const char = G.party[_ossCharSel];
+  const wt   = WEAPON_TYPES.find(w=>w.id===char.weaponType);
+  document.getElementById("ossCharWeapon").textContent = wt?.name||"未設定";
+
+  // OSSスロット一覧
+  const slotList=document.getElementById("ossSlotList");
+  slotList.innerHTML="";
+  char.oss.forEach((oss,i)=>{
+    const div=document.createElement("div");
+    div.className=`oss-slot ${i===_ossSlotSel?"active":""} ${oss.empty?"empty":""}`;
+    div.onclick=()=>{ _ossSlotSel=i; _ossBuildSeq=oss.empty?[]:[...oss.sequence]; renderOSSPanel(); };
+    if(oss.empty){
+      div.innerHTML=`<div class="text-dim">スロット${i+1}: 空き</div>`;
+    } else {
+      div.innerHTML=`
+        <div class="oss-name">▶ ${oss.name}</div>
+        <div class="oss-sequence">${oss.sequence.map(s=>`<div class="oss-step">${s.icon||""} ${s.name}</div>`).join("")}</div>
+        <div class="oss-stats">
+          <div>MP: <span class="oss-stat-val">${oss.mp}</span></div>
+          <div>硬直: <span style="color:var(--accent-gold)">${oss.stun}T</span></div>
+          <div>威力: <span style="color:var(--accent-red)">${oss.power}%</span></div>
+        </div>
+      `;
+    }
+    slotList.appendChild(div);
+  });
+
+  // ビルダー（スロット選択中のみ）
+  const builderEl=document.getElementById("ossBuilderSection");
+  if(_ossSlotSel<0){ builderEl.style.display="none"; return; }
+  builderEl.style.display="block";
+
+  const currentOss=char.oss[_ossSlotSel];
+  if(currentOss && !currentOss.empty){
+    document.getElementById("ossNameInput").value=currentOss.name;
+  }
+
+  // 動作ボタン
+  const moves=getMovesForWeapon(char.weaponType);
+  const movesGrid=document.getElementById("ossMovesGrid");
+  movesGrid.innerHTML="";
+  moves.forEach(m=>{
+    const btn=document.createElement("button");
+    btn.className="move-btn";
+    btn.innerHTML=`<div style="font-size:16px">${m.icon}</div><div>${m.name}</div><div class="text-dim" style="font-size:9px">MP:${m.mp} 威力:${m.power}%</div>`;
+    btn.onclick=()=>{
+      _ossBuildSeq.push(m);
+      updateOSSBuildPreview();
+    };
+    movesGrid.appendChild(btn);
+  });
+
+  updateOSSBuildPreview();
+}
+
+function updateOSSBuildPreview() {
+  const cur=document.getElementById("ossBuildCurrent");
+  if(_ossBuildSeq.length===0){
+    cur.innerHTML='<span class="text-dim">動作を追加してください</span>';
+  } else {
+    cur.innerHTML=_ossBuildSeq.map(m=>`<div class="oss-step">${m.icon} ${m.name}</div>`).join("");
+  }
+  const totalMP=_ossBuildSeq.reduce((a,m)=>a+m.mp,0);
+  const power  =_ossBuildSeq.reduce((a,m)=>a+m.power,0);
+  const stun   =Math.max(0,_ossBuildSeq.length-2);
+  document.getElementById("ossPreviewMP").textContent    = totalMP;
+  document.getElementById("ossPreviewStun").textContent  = stun;
+  document.getElementById("ossPreviewPower").textContent = power;
+}
+
+function ossClear(){ _ossBuildSeq=[]; updateOSSBuildPreview(); }
+
+function ossSave(){
+  if(_ossSlotSel<0) return;
+  const name=document.getElementById("ossNameInput").value.trim()||`技${_ossSlotSel+1}`;
+  if(_ossBuildSeq.length===0){ notify("動作を追加してください","warn"); return; }
+  const totalMP=_ossBuildSeq.reduce((a,m)=>a+m.mp,0);
+  const power  =_ossBuildSeq.reduce((a,m)=>a+m.power,0);
+  const stun   =Math.max(0,_ossBuildSeq.length-2);
+  const char   =G.party[_ossCharSel];
+  char.oss[_ossSlotSel]={ slot:_ossSlotSel, name, sequence:[..._ossBuildSeq], mp:totalMP, stun, power, empty:false };
+  notify(`「${name}」登録完了`);
+  renderOSSPanel();
+}
+
+function ossDelete(){
+  if(_ossSlotSel<0) return;
+  const char=G.party[_ossCharSel];
+  char.oss[_ossSlotSel]={ slot:_ossSlotSel, name:"", sequence:[], mp:0, stun:0, power:0, empty:true };
+  _ossSlotSel=-1; _ossBuildSeq=[];
+  renderOSSPanel();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// SKILLS (熟練度)
+// ══════════════════════════════════════════════════════════════════════
+let _skillCharSel   = 0;
+let _skillCategory  = "weapon"; // weapon / craft / gather
+let _skillSubCat    = null;
+
+function renderSkillsPanel() {
+  // キャラ選択
+  const charSel=document.getElementById("skillCharSelect");
+  charSel.innerHTML=G.party.map((c,i)=>`
+    <button class="char-sel-btn ${i===_skillCharSel?"active":""}" onclick="_skillCharSel=${i};renderSkillsPanel()">
+      ${c.name}
+    </button>
+  `).join("");
+
+  // カテゴリボタン
+  document.getElementById("skillCatWeapon").className=`tab-btn ${_skillCategory==="weapon"?"active":""}`;
+  document.getElementById("skillCatCraft").className =`tab-btn ${_skillCategory==="craft"?"active":""}`;
+  document.getElementById("skillCatGather").className=`tab-btn ${_skillCategory==="gather"?"active":""}`;
+
+  const char=G.party[_skillCharSel];
+  const content=document.getElementById("skillContent");
+  content.innerHTML="";
+
+  if(_skillCategory==="weapon"){
+    // 武器20種、カテゴリごとにグループ
+    const groups={};
+    WEAPON_TYPES.forEach(wt=>{
+      if(!groups[wt.category]) groups[wt.category]=[];
+      groups[wt.category].push(wt);
+    });
+    for(const [cat,wts] of Object.entries(groups)){
+      const sec=document.createElement("div"); sec.className="skill-section";
+      sec.innerHTML=`<div class="skill-group-title">${cat}</div>`;
+      wts.forEach(wt=>{
+        const lv=char.proficiency.weapon[wt.id]||0;
+        sec.appendChild(makeProfRow(wt.name, lv, wt.id===char.weaponType?"current":""));
+      });
+      content.appendChild(sec);
+    }
+  }
+  else if(_skillCategory==="craft"){
+    // サブカテゴリ: weapon/head/body/legs/acc/potion/food/buff/special
+    const craftSubs=[
+      { id:"weapon",  name:"武器", items: WEAPON_TYPES.map(w=>({id:w.id,name:w.name})) },
+      { id:"head",    name:"頭部防具", items: ARMOR_TYPES.head },
+      { id:"body",    name:"胴体防具", items: ARMOR_TYPES.body },
+      { id:"legs",    name:"脚部防具", items: ARMOR_TYPES.legs },
+      { id:"acc",     name:"装飾品",   items: ARMOR_TYPES.acc  },
+      { id:"potion",  name:"ポーション",items: CONSUMABLE_TYPES.potion },
+      { id:"food",    name:"料理",     items: CONSUMABLE_TYPES.food },
+      { id:"buff",    name:"強化アイテム",items:CONSUMABLE_TYPES.buff },
+      { id:"special", name:"特殊アイテム",items:CONSUMABLE_TYPES.special },
+    ];
+    const selSub=_skillSubCat||"weapon";
+    // サブカテゴリボタン
+    const subBar=document.createElement("div"); subBar.className="sub-cat-bar";
+    craftSubs.forEach(s=>{
+      const b=document.createElement("button");
+      b.className=`sub-cat-btn ${selSub===s.id?"active":""}`;
+      b.textContent=s.name;
+      b.onclick=()=>{ _skillSubCat=s.id; renderSkillsPanel(); };
+      subBar.appendChild(b);
+    });
+    content.appendChild(subBar);
+    const sub=craftSubs.find(s=>s.id===selSub);
+    if(sub){
+      const sec=document.createElement("div"); sec.className="skill-section";
+      sub.items.forEach(it=>{
+        const lv=char.proficiency.craft[selSub]?.[it.id]||0;
+        sec.appendChild(makeProfRow(it.name, lv));
+      });
+      content.appendChild(sec);
+    }
+  }
+  else if(_skillCategory==="gather"){
+    const selSub=_skillSubCat||"hunt";
+    // タスク種別ボタン
+    const subBar=document.createElement("div"); subBar.className="sub-cat-bar";
+    GATHER_TASK_TYPES.forEach(t=>{
+      const b=document.createElement("button");
+      b.className=`sub-cat-btn ${selSub===t.id?"active":""}`;
+      b.innerHTML=`${t.icon} ${t.name}`;
+      b.onclick=()=>{ _skillSubCat=t.id; renderSkillsPanel(); };
+      subBar.appendChild(b);
+    });
+    content.appendChild(subBar);
+
+    // 全アイテムの熟練度（0でも表示）
+    const allItems=[
+      ...GATHER_ITEMS_BY_FLOOR_BAND["1-10"],
+      ...GATHER_ITEMS_BY_FLOOR_BAND["11-25"],
+    ];
+    const sec=document.createElement("div"); sec.className="skill-section";
+    const gatherProf=char.proficiency.gather[selSub]||{};
+    allItems.forEach(it=>{
+      const lv=gatherProf[it.id]||0;
+      sec.appendChild(makeProfRow(`${it.icon} ${it.name}`, lv));
+    });
+    content.appendChild(sec);
+  }
+}
+
+function makeProfRow(name, lv, extra="") {
+  const div=document.createElement("div");
+  div.className=`prof-item ${extra}`;
+  div.innerHTML=`
+    <div class="prof-name">${name}</div>
+    <div class="prof-level">${lv}</div>
+    <div class="prof-bar-wrap">
+      <div class="prof-bar"><div class="prof-fill" style="width:${lv}%"></div></div>
+    </div>
+  `;
+  return div;
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// IDLE TASKS
+// ══════════════════════════════════════════════════════════════════════
+function renderIdle() {
+  // フロア選択
+  const floorSel=document.getElementById("idleFloorSelect");
+  if(floorSel) floorSel.value=G.idleFloor;
+
+  // 採取アイテム一覧
+  const items=getGatherItemsByFloor(G.idleFloor);
+  const itemEl=document.getElementById("idleItemList");
+  if(itemEl){
+    itemEl.innerHTML=`<div class="text-dim" style="font-size:10px;margin-bottom:6px;">${G.idleFloor}層で採取できるアイテム (全${items.length}種)</div>`;
+    const grid=document.createElement("div");
+    grid.style.cssText="display:flex;flex-wrap:wrap;gap:4px;";
+    items.slice(0,15).forEach(it=>{
+      const s=document.createElement("span");
+      s.style.cssText="background:rgba(255,255,255,0.05);border:1px solid var(--border);padding:2px 6px;font-size:10px;";
+      s.textContent=`${it.icon} ${it.name}`;
+      grid.appendChild(s);
+    });
+    if(items.length>15){
+      const more=document.createElement("span");
+      more.style.cssText="font-size:10px;color:var(--text-dim);align-self:center;";
+      more.textContent=`+${items.length-15}種`;
+      grid.appendChild(more);
+    }
+    itemEl.appendChild(grid);
+  }
+
+  // タスク割り当て
+  const assignEl=document.getElementById("idleAssignments");
+  if(!assignEl) return;
+  assignEl.innerHTML="";
+  G.party.forEach((c,ci)=>{
+    const currentTask=G.idleTasks[ci];
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);";
+    row.innerHTML=`
+      <div style="width:80px;">
+        <div style="font-size:12px;color:var(--text-primary);">${c.name}</div>
+        <div style="font-size:9px;color:var(--accent-purple);">${c.title||""}</div>
+      </div>
+      <select onchange="idleAssign(${ci},this.value)" style="flex:1;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:4px 6px;font-size:11px;font-family:inherit;cursor:pointer;">
+        <option value="">── 待機 ──</option>
+        ${GATHER_TASK_TYPES.map(t=>`<option value="${t.id}" ${currentTask===t.id?"selected":""}>${t.icon} ${t.name}</option>`).join("")}
+      </select>
+    `;
+    assignEl.appendChild(row);
+  });
+
+  // 現在の採取状況
+  const statusEl=document.getElementById("idleStatus");
+  if(!statusEl) return;
+  statusEl.innerHTML="";
+  const active=Object.entries(G.idleTasks).filter(([,v])=>v);
+  if(active.length===0){
+    statusEl.innerHTML='<div class="text-dim">全員待機中</div>';
+  } else {
+    active.forEach(([charId,taskId])=>{
+      const c=G.party[parseInt(charId)];
+      const t=GATHER_TASK_TYPES.find(t=>t.id===taskId);
+      if(!c||!t) return;
+      const d=document.createElement("div");
+      d.style.cssText="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:11px;";
+      d.innerHTML=`<span style="color:var(--text-primary)">${c.name}</span><span class="text-dim">→</span><span style="color:var(--accent-green)">${t.icon} ${t.name}</span>`;
+      statusEl.appendChild(d);
+    });
+  }
+}
+
+function idleFloorChange(val){
+  G.idleFloor=parseInt(val)||1;
+  renderIdle();
+}
+
+function idleAssign(charId, taskId){
+  G.idleTasks[charId] = taskId || null;
+  renderIdle();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// CRAFT
+// ══════════════════════════════════════════════════════════════════════
+let _craftCat    = null; // weapon / armor / consumable
+let _craftSub    = null; // weapon type id / armor cat / consumable cat
+let _craftItem   = null; // specific item id
+let _craftTier   = null;
+
+function renderCraft() {
+  // カテゴリ選択
+  ["weapon","armor","consumable"].forEach(c=>{
+    const b=document.getElementById(`craftCat_${c}`);
+    if(b) b.className=`tab-btn ${_craftCat===c?"active":""}`;
+  });
+
+  const content=document.getElementById("craftContent");
+  content.innerHTML="";
+
+  if(!_craftCat){
+    content.innerHTML='<div class="text-dim" style="padding:20px;text-align:center;">上のカテゴリを選択してください</div>';
+    return;
+  }
+
+  if(_craftCat==="weapon"){
+    renderCraftWeaponTree(content);
+  } else if(_craftCat==="armor"){
+    renderCraftArmorTree(content);
+  } else if(_craftCat==="consumable"){
+    renderCraftConsumableTree(content);
+  }
+}
+
+function renderCraftWeaponTree(container) {
+  if(!_craftSub){
+    // 武器種選択
+    const grid=document.createElement("div"); grid.className="craft-type-grid";
+    WEAPON_TYPES.forEach(wt=>{
+      const btn=document.createElement("button");
+      btn.className="craft-type-btn";
+      btn.innerHTML=`<div class="ct-icon">${wt.icon}</div><div class="ct-name">${wt.name}</div>`;
+      btn.onclick=()=>{ _craftSub=wt.id; _craftItem=null; _craftTier=null; renderCraft(); };
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    return;
+  }
+
+  const wt=WEAPON_TYPES.find(w=>w.id===_craftSub);
+  const back=document.createElement("button");
+  back.className="btn btn-sm"; back.textContent="← 戻る";
+  back.onclick=()=>{ _craftSub=null; _craftItem=null; _craftTier=null; renderCraft(); };
+  container.appendChild(back);
+
+  const title=document.createElement("div");
+  title.className="craft-section-title";
+  title.innerHTML=`${wt?.icon||""} ${wt?.name||"武器"} クラフトツリー`;
+  container.appendChild(title);
+
+  if(!_craftTier){
+    // Tier選択
+    for(let t=1;t<=10;t++){
+      const tierRow=document.createElement("div"); tierRow.className="craft-tier-row";
+      tierRow.innerHTML=`<div class="tier-label">T${t}</div>`;
+      const tree=generateWeaponTree(_craftSub);
+      const tierData=tree.find(tr=>tr.tier===t);
+      if(tierData){
+        tierData.weapons.forEach(w=>{
+          const btn=document.createElement("button");
+          btn.className="craft-item-btn";
+          btn.innerHTML=`${w.name}<br><span class="text-dim" style="font-size:9px">${w.branch}</span>`;
+          btn.onclick=()=>{ _craftItem=w; _craftTier=t; renderCraft(); };
+          tierRow.appendChild(btn);
+        });
+      }
+      container.appendChild(tierRow);
+    }
+  } else {
+    // 素材表示
+    renderCraftDetail(container, "weapon", _craftSub, _craftTier, _craftItem);
+  }
+}
+
+function renderCraftArmorTree(container){
+  if(!_craftSub){
+    const grid=document.createElement("div"); grid.className="craft-type-grid";
+    ARMOR_CATEGORIES.forEach(cat=>{
+      const btn=document.createElement("button");
+      btn.className="craft-type-btn";
+      btn.innerHTML=`<div class="ct-icon">${cat.icon}</div><div class="ct-name">${cat.name}</div>`;
+      btn.onclick=()=>{ _craftSub=cat.id; _craftItem=null; _craftTier=null; renderCraft(); };
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    return;
+  }
+  const cat=ARMOR_CATEGORIES.find(c=>c.id===_craftSub);
+  const back=document.createElement("button"); back.className="btn btn-sm"; back.textContent="← 戻る";
+  back.onclick=()=>{ _craftSub=null; _craftItem=null; _craftTier=null; renderCraft(); };
+  container.appendChild(back);
+
+  const types=ARMOR_TYPES[_craftSub]||[];
+  if(!_craftItem){
+    const title=document.createElement("div"); title.className="craft-section-title";
+    title.textContent=`${cat?.name} — 種類を選択`;
+    container.appendChild(title);
+    types.forEach(at=>{
+      const btn=document.createElement("button"); btn.className="craft-item-btn craft-item-btn-wide";
+      btn.textContent=at.name;
+      btn.onclick=()=>{ _craftItem=at; _craftTier=null; renderCraft(); };
+      container.appendChild(btn);
+    });
+  } else {
+    if(!_craftTier){
+      const back2=document.createElement("button"); back2.className="btn btn-sm"; back2.style.marginLeft="6px"; back2.textContent="← 戻る";
+      back2.onclick=()=>{ _craftItem=null; renderCraft(); };
+      container.appendChild(back2);
+      const title=document.createElement("div"); title.className="craft-section-title";
+      title.textContent=`${_craftItem.name} — Tierを選択`;
+      container.appendChild(title);
+      for(let t=1;t<=10;t++){
+        const btn=document.createElement("button"); btn.className="craft-item-btn";
+        btn.textContent=`Tier ${t}`;
+        btn.onclick=()=>{ _craftTier=t; renderCraft(); };
+        container.appendChild(btn);
+      }
+    } else {
+      renderCraftDetail(container, "armor", _craftSub, _craftTier, _craftItem);
+    }
+  }
+}
+
+function renderCraftConsumableTree(container){
+  if(!_craftSub){
+    const grid=document.createElement("div"); grid.className="craft-type-grid";
+    CONSUMABLE_CATEGORIES.forEach(cat=>{
+      const btn=document.createElement("button");
+      btn.className="craft-type-btn";
+      btn.innerHTML=`<div class="ct-icon">${cat.icon}</div><div class="ct-name">${cat.name}</div>`;
+      btn.onclick=()=>{ _craftSub=cat.id; _craftItem=null; renderCraft(); };
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    return;
+  }
+  const back=document.createElement("button"); back.className="btn btn-sm"; back.textContent="← 戻る";
+  back.onclick=()=>{ _craftSub=null; _craftItem=null; renderCraft(); };
+  container.appendChild(back);
+  const types=CONSUMABLE_TYPES[_craftSub]||[];
+  if(!_craftItem){
+    types.forEach(ct=>{
+      const btn=document.createElement("button"); btn.className="craft-item-btn craft-item-btn-wide";
+      btn.innerHTML=`${ct.name}<br><span class="text-dim" style="font-size:9px">${ct.effect}</span>`;
+      btn.onclick=()=>{ _craftItem=ct; renderCraft(); };
+      container.appendChild(btn);
+    });
+  } else {
+    renderCraftConsumableDetail(container, _craftItem);
+  }
+}
+
+function renderCraftDetail(container, category, subId, tier, item) {
+  const back=document.createElement("button"); back.className="btn btn-sm"; back.textContent="← Tier選択";
+  back.onclick=()=>{ _craftTier=null; renderCraft(); };
+  container.appendChild(back);
+
+  const mats=getCraftMaterials(category, subId, tier);
+  const itemName=item?.name||"アイテム";
+  const canCraft=mats.every(m=>{
+    if(m.name==="コル") return G.col>=m.qty;
+    const key=Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name);
+    return key && G.inventory.stackable[key].qty>=m.qty;
+  });
+
+  const detailEl=document.createElement("div"); detailEl.className="craft-detail-card";
+  detailEl.innerHTML=`
+    <div class="craft-detail-title">${itemName} T${tier}</div>
+    <div class="craft-detail-mats">
+      <div class="text-dim" style="margin-bottom:6px;">必要素材:</div>
+      ${mats.map(m=>{
+        const have = m.name==="コル" ? G.col : (G.inventory.stackable[Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name)]?.qty||0);
+        const ok=have>=m.qty;
+        return `<div class="mat-row"><span class="mat-name">${m.name}</span><span class="mat-qty" style="color:${ok?"var(--accent-green)":"var(--accent-red)"}">必要:${m.qty} / 所持:${have}</span></div>`;
+      }).join("")}
+    </div>
+    <button class="btn ${canCraft?"btn-gold":"btn-red"}" onclick="doCraft('${category}','${subId}',${tier},'${item?.id||""}')" ${canCraft?"":"disabled"}>
+      ${canCraft?"クラフト開始":"素材不足"}
+    </button>
+  `;
+  container.appendChild(detailEl);
+}
+
+function renderCraftConsumableDetail(container, item){
+  const back=document.createElement("button"); back.className="btn btn-sm"; back.textContent="← 戻る";
+  back.onclick=()=>{ _craftItem=null; renderCraft(); };
+  container.appendChild(back);
+  const canCraft=item.mats.every(m=>{
+    const key=Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name);
+    return key && G.inventory.stackable[key].qty>=m.qty;
+  });
+  const detailEl=document.createElement("div"); detailEl.className="craft-detail-card";
+  detailEl.innerHTML=`
+    <div class="craft-detail-title">${item.name}</div>
+    <div class="text-dim" style="margin-bottom:8px;">${item.effect}</div>
+    <div class="craft-detail-mats">
+      ${item.mats.map(m=>{
+        const key=Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name);
+        const have=G.inventory.stackable[key]?.qty||0;
+        const ok=have>=m.qty;
+        return `<div class="mat-row"><span class="mat-name">${m.name}</span><span class="mat-qty" style="color:${ok?"var(--accent-green)":"var(--accent-red)"}">必要:${m.qty} / 所持:${have}</span></div>`;
+      }).join("")}
+    </div>
+    <button class="btn ${canCraft?"btn-gold":"btn-red"}" onclick="doCraftConsumable('${item.id}')" ${canCraft?"":"disabled"}>
+      ${canCraft?"クラフト開始":"素材不足"}
+    </button>
+  `;
+  container.appendChild(detailEl);
+}
+
+function doCraft(category, subId, tier, itemId){
+  const mats=getCraftMaterials(category, subId, tier);
+  for(const m of mats){
+    if(m.name==="コル"){ G.col-=m.qty; updateHeader(); continue; }
+    const key=Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name);
+    if(key) G.inventory.stackable[key].qty-=m.qty;
+  }
+  const isMeistro=Math.random()<0.15+(G.party[0].proficiency.craft.weapon[subId]||0)*0.005;
+  const wt=WEAPON_TYPES.find(w=>w.id===subId);
+  const itemName=`T${tier} ${wt?.name||"アイテム"}${isMeistro?" (銘入り)":""}`;
+  addEquipment({ name:itemName, type:category==="weapon"?"weapon":"armor", tier, weaponTypeId:subId, inscribed:isMeistro,
+    stats:{ atk: category==="weapon"?(8+tier*4):0, vit: category!=="weapon"?(4+tier*3):0 } });
+  G.party.filter(p=>p.alive).forEach(p=>{
+    if(p.proficiency.craft.weapon[subId]!==undefined)
+      p.proficiency.craft.weapon[subId]=Math.min(100,(p.proficiency.craft.weapon[subId]||0)+1);
+  });
+  notify(`完成: ${itemName}${isMeistro?" ★銘入り達成！":""}`);
+  renderCraft();
+}
+
+function doCraftConsumable(itemId){
+  const item=Object.values(CONSUMABLE_TYPES).flat().find(c=>c.id===itemId);
+  if(!item) return;
+  item.mats.forEach(m=>{
+    const key=Object.keys(G.inventory.stackable).find(k=>G.inventory.stackable[k].name===m.name);
+    if(key) G.inventory.stackable[key].qty-=m.qty;
+  });
+  addStackItem(itemId, item.name, 1);
+  notify(`完成: ${item.name}`);
+  renderCraft();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// INN
+// ══════════════════════════════════════════════════════════════════════
+function renderInn(){
+  const floorSel=document.getElementById("innFloorSelect");
+  if(floorSel) floorSel.value=G.innFloor;
+  const inns=getInnsByFloor(G.innFloor);
+  const list=document.getElementById("innList");
+  if(!list) return;
+  list.innerHTML="";
+  inns.forEach(inn=>{
+    const isCurrent=G.currentInnId===inn.id;
+    const div=document.createElement("div"); div.className=`inn-card ${isCurrent?"inn-current":""}`;
+    div.innerHTML=`
+      <div class="inn-name">${inn.name} ${isCurrent?"<span class='badge-current'>現在地</span>":""}</div>
+      <div class="inn-cost">${inn.type==="house"?"購入制":`${inn.cost}コル/日`}</div>
+      <div class="inn-facilities">${inn.facilities.map(f=>`<span>✓ ${f}</span>`).join("")}</div>
+      ${inn.type==="house"?`<div class="text-dim" style="font-size:10px;margin-top:4px;">${inn.buyReq}</div>`:""}
+      ${!isCurrent?`<button class="btn btn-sm mt8" onclick="switchInn('${inn.id}',${inn.cost||0},'${inn.type||""}')">
+        ${inn.type==="house"?"購入":"この宿に移る"}
+      </button>`:""}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function innFloorChange(val){ G.innFloor=parseInt(val)||1; renderInn(); }
+
+function switchInn(id, cost, type){
+  if(type==="house"){ notify("家の購入は素材+コルが必要です","warn"); return; }
+  if(cost>G.col){ notify("コルが足りない！","warn"); return; }
+  G.currentInnId=id;
+  notify("宿を変更しました");
+  renderInn();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// INVENTORY
+// ══════════════════════════════════════════════════════════════════════
+let _invFilter = { type:"all", search:"", sort:"name" };
+
+function renderInventory(){
+  const searchEl=document.getElementById("invSearch");
+  const typeEl  =document.getElementById("invTypeFilter");
+  const sortEl  =document.getElementById("invSort");
+  if(searchEl) _invFilter.search=searchEl.value.toLowerCase();
+  if(typeEl)   _invFilter.type=typeEl.value;
+  if(sortEl)   _invFilter.sort=sortEl.value;
+
+  // スタック系
+  const stackEl=document.getElementById("invStackList");
+  if(stackEl){
+    let items=Object.entries(G.inventory.stackable).map(([id,v])=>({id,name:v.name,qty:v.qty,type:"stack"}));
+    if(_invFilter.type!=="all"&&_invFilter.type!=="stack") items=[];
+    if(_invFilter.search) items=items.filter(it=>it.name.includes(_invFilter.search));
+    if(_invFilter.sort==="qty") items.sort((a,b)=>b.qty-a.qty);
+    else items.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+    stackEl.innerHTML=items.length===0?'<div class="text-dim">なし</div>':
+      items.map(it=>`
+        <div class="inv-row">
+          <span class="inv-name">${it.name}</span>
+          <span class="inv-qty mono">× ${it.qty}</span>
+        </div>
+      `).join("");
+  }
+
+  // 装備品
+  const equipEl=document.getElementById("invEquipList");
+  if(equipEl){
+    let items=[...G.inventory.equipment];
+    if(_invFilter.type!=="all"&&_invFilter.type!=="equip") items=[];
+    if(_invFilter.search) items=items.filter(it=>it.name.toLowerCase().includes(_invFilter.search));
+    if(_invFilter.sort==="tier") items.sort((a,b)=>(b.tier||0)-(a.tier||0));
+    else items.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+    equipEl.innerHTML=items.length===0?'<div class="text-dim">なし</div>':
+      items.map(it=>`
+        <div class="inv-row inv-equip-row" onclick="showEquipDetail('${it.uid}')">
+          <span class="inv-name">${it.name}${it.inscribed?'<span class="inscribed-badge">銘</span>':""}</span>
+          <span class="inv-tier text-dim">T${it.tier||1}</span>
+          <button class="btn btn-sm" onclick="event.stopPropagation();quickEquip('${it.uid}')">装備</button>
+        </div>
+      `).join("");
+  }
+  document.getElementById("invCount").textContent =
+    Object.keys(G.inventory.stackable).length + G.inventory.equipment.length;
+}
+
+function quickEquip(uid){
+  const item=G.inventory.equipment.find(e=>e.uid===uid);
+  if(!item) return;
+  const slot=item.type==="weapon"?"weapon":item.type==="armor"?
+    (item.armorCat||"body"):"body";
+  equipItem(G.selectedChar, slot, uid);
+  renderInventory();
+  notify(`${G.party[G.selectedChar].name} に装備：${item.name}`);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// EQUIP TAB
+// ══════════════════════════════════════════════════════════════════════
+let _equipCharSel = 0;
+
+function renderEquip(){
+  // キャラ選択
+  const charSel=document.getElementById("equipCharSelect");
+  charSel.innerHTML=G.party.map((c,i)=>`
+    <button class="char-sel-btn ${i===_equipCharSel?"active":""}" onclick="_equipCharSel=${i};renderEquip()">
+      ${c.name}<br><span style="font-size:9px;color:var(--text-secondary)">${c.title||""}</span>
+    </button>
+  `).join("");
+
+  const char=G.party[_equipCharSel];
+  const slots=[
+    {id:"weapon", name:"武器",  icon:"⚔"},
+    {id:"head",   name:"頭部",  icon:"⛑"},
+    {id:"body",   name:"胴体",  icon:"🦺"},
+    {id:"legs",   name:"脚部",  icon:"🦾"},
+    {id:"acc",    name:"装飾",  icon:"💍"},
+  ];
+
+  const slotsEl=document.getElementById("equipSlots");
+  slotsEl.innerHTML="";
+  slots.forEach(s=>{
+    const current=char.equip?.[s.id];
+    const div=document.createElement("div"); div.className="equip-slot-row";
+    div.innerHTML=`
+      <div class="equip-slot-label">${s.icon} ${s.name}</div>
+      <div class="equip-slot-current">
+        ${current?`<span class="equip-name">${current.name}${current.inscribed?'<span class="inscribed-badge">銘</span>':""}</span>`:
+          '<span class="text-dim">なし</span>'}
+      </div>
+      <div class="equip-slot-actions">
+        <button class="btn btn-sm" onclick="openSlotEquipPicker(${_equipCharSel},'${s.id}')">変更</button>
+        ${current?`<button class="btn btn-sm btn-red" onclick="equipItem(${_equipCharSel},'${s.id}',null)">外す</button>`:""}
+      </div>
+    `;
+    slotsEl.appendChild(div);
+  });
+
+  // ステータス確認
+  const baseAtk=(char.equip?.weapon?.stats?.atk||0);
+  const baseVit=(char.equip?.head?.stats?.vit||0)+(char.equip?.body?.stats?.vit||0)+(char.equip?.legs?.stats?.vit||0)+(char.equip?.acc?.stats?.vit||0);
+  document.getElementById("equipStatPreview").innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-name">ATK</div><div class="stat-val">${char.atk+baseAtk}</div></div>
+      <div class="stat-box"><div class="stat-name">VIT</div><div class="stat-val">${char.vit+baseVit}</div></div>
+      <div class="stat-box"><div class="stat-name">武器</div><div class="stat-val" style="font-size:11px">${WEAPON_TYPES.find(w=>w.id===char.weaponType)?.name||"未"}</div></div>
+    </div>
+  `;
+}
+
+function openSlotEquipPicker(charId, slot) {
+  const modal=document.getElementById("equipPickerModal");
+  const list =document.getElementById("equipPickerList");
+  modal.style.display="flex";
+
+  // スロットに合うアイテムをフィルタ
+  const items=G.inventory.equipment.filter(it=>{
+    if(slot==="weapon") return it.type==="weapon";
+    return it.type==="armor" && (it.armorCat===slot||!it.armorCat);
+  });
+
+  document.getElementById("equipPickerTitle").textContent=`${slot} 装備を選択`;
+  list.innerHTML="";
+  if(items.length===0){
+    list.innerHTML='<div class="text-dim">該当装備なし（クラフトか入手が必要）</div>';
+  } else {
+    items.forEach(it=>{
+      const btn=document.createElement("button"); btn.className="equip-picker-btn";
+      btn.innerHTML=`
+        <span class="ep-name">${it.name}${it.inscribed?'<span class="inscribed-badge">銘</span>':""}</span>
+        <span class="ep-tier text-dim">T${it.tier||1}</span>
+        <span class="ep-stats text-dim">${it.stats?Object.entries(it.stats).map(([k,v])=>`${k}+${v}`).join(" "):"─"}</span>
+      `;
+      btn.onclick=()=>{ equipItem(charId,slot,it.uid); closeEquipPicker(); renderEquip(); };
+      list.appendChild(btn);
+    });
+  }
+}
+
+function closeEquipPicker(){
+  document.getElementById("equipPickerModal").style.display="none";
+}
+
+</script>
+<script>
+// ── OSS quick toggle ──────────────────────────────────────────────────
+function toggleOSSList() {
+  const wrap = document.getElementById("ossQuickListWrap");
+  const cur  = getCurrentTurnUnit();
+  if(!cur || cur.type!=="player") return;
+  const isOpen = wrap.style.display !== "none";
+  wrap.style.display = isOpen ? "none" : "block";
+  if(!isOpen) renderOSSQuickList(cur.id);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  // 初期アイテムを少し追加（デモ用）
+  addStackItem("iron_ore",   "鉄鉱石",        24);
+  addStackItem("birch_wood", "白樺の木材",     18);
+  addStackItem("leather",    "革",             12);
+  addStackItem("herb_larcia","ラルシアの草",    8);
+  addStackItem("hp_potion_s","HPポーション(S)", 6);
+  addStackItem("mp_potion_s","MPポーション(S)", 4);
+  // 装備サンプル
+  addEquipment({ name:"始まりの剣 +2", type:"weapon", tier:1, weaponTypeId:"sword1h", armorCat:null, inscribed:false, stats:{atk:14} });
+  addEquipment({ name:"細身の剣 +1",   type:"weapon", tier:1, weaponTypeId:"rapier",  armorCat:null, inscribed:false, stats:{atk:12} });
+  addEquipment({ name:"革鎧 (銘入り)", type:"armor",  tier:1, weaponTypeId:null, armorCat:"body", inscribed:true,  stats:{vit:8}  });
+  addEquipment({ name:"革兜 +1",       type:"armor",  tier:1, weaponTypeId:null, armorCat:"head", inscribed:false, stats:{vit:4}  });
+
+  initGame();
+});
+</script>
+</body>
+</html>
